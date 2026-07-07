@@ -1,11 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
   hasLoginError: boolean;
 };
+
+type Mode = "login" | "signup";
+
+const MIN_PASSWORD_LENGTH = 6;
+
+const inputClassName =
+  "mt-1.5 w-full min-h-[48px] rounded-xl border border-stone-300 bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-700 focus:outline-none";
 
 function GoogleLogo() {
   return (
@@ -30,14 +38,96 @@ function GoogleLogo() {
   );
 }
 
-export default function LoginScreen({ hasLoginError }: Props) {
-  const [errorMessage, setErrorMessage] = useState(
-    hasLoginError
-      ? "ログインできませんでした。もう一度お試しください。"
-      : "",
-  );
+function friendlyAuthError(message: string): string {
+  if (message.includes("Invalid login credentials")) {
+    return "メールアドレスかパスワードが違います。";
+  }
+  if (message.includes("Email not confirmed")) {
+    return "確認メールのリンクをまだ開いていないようです。メールを確認してください。";
+  }
+  if (message.includes("already registered")) {
+    return "このメールアドレスは登録済みです。「ログイン」に切り替えてください。";
+  }
+  return "うまくいきませんでした。もう一度お試しください。";
+}
 
-  const handleLogin = async () => {
+export default function LoginScreen({ hasLoginError }: Props) {
+  const router = useRouter();
+  const [mode, setMode] = useState<Mode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(
+    hasLoginError ? "ログインできませんでした。もう一度お試しください。" : "",
+  );
+  const [infoMessage, setInfoMessage] = useState("");
+
+  const switchMode = (nextMode: Mode) => {
+    setMode(nextMode);
+    setErrorMessage("");
+    setInfoMessage("");
+  };
+
+  const validateInputs = (): string => {
+    if (!email.includes("@")) {
+      return "メールアドレスを正しく入力してください。";
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return `パスワードは${MIN_PASSWORD_LENGTH}文字以上にしてください。`;
+    }
+    return "";
+  };
+
+  const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validationError = validateInputs();
+    if (validationError !== "") {
+      setErrorMessage(validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setInfoMessage("");
+
+    const supabase = createClient();
+
+    if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      setIsSubmitting(false);
+      if (error) {
+        setErrorMessage(friendlyAuthError(error.message));
+        return;
+      }
+      router.refresh();
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+      },
+    });
+    setIsSubmitting(false);
+    if (error) {
+      setErrorMessage(friendlyAuthError(error.message));
+      return;
+    }
+    if (data.session) {
+      router.refresh();
+      return;
+    }
+    setInfoMessage(
+      "確認メールを送りました。メールの中のリンクを開いてから、この画面で「ログイン」してください。",
+    );
+  };
+
+  const handleGoogleLogin = async () => {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -63,25 +153,98 @@ export default function LoginScreen({ hasLoginError }: Props) {
       </div>
 
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <p className="text-base font-bold text-stone-900">
-          はじめるには、Googleでログインしてください
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600">
-          大切なイベント情報を守るため、ログインした人だけが使えるようになっています。
-        </p>
+        <div className="flex rounded-xl bg-stone-100 p-1">
+          <button
+            type="button"
+            onClick={() => switchMode("login")}
+            className={`min-h-[44px] flex-1 rounded-lg text-base font-bold transition-colors ${
+              mode === "login"
+                ? "bg-white text-stone-900 shadow-sm"
+                : "text-stone-500"
+            }`}
+          >
+            ログイン
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("signup")}
+            className={`min-h-[44px] flex-1 rounded-lg text-base font-bold transition-colors ${
+              mode === "signup"
+                ? "bg-white text-stone-900 shadow-sm"
+                : "text-stone-500"
+            }`}
+          >
+            新規登録
+          </button>
+        </div>
+
+        <form onSubmit={handleEmailSubmit} className="mt-5">
+          <label className="block">
+            <span className="text-sm font-semibold text-stone-700">
+              メールアドレス
+            </span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="例: mail@example.com"
+              autoComplete="email"
+              className={inputClassName}
+            />
+          </label>
+          <label className="mt-4 block">
+            <span className="text-sm font-semibold text-stone-700">
+              パスワード
+            </span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder={`${MIN_PASSWORD_LENGTH}文字以上`}
+              autoComplete={
+                mode === "login" ? "current-password" : "new-password"
+              }
+              className={inputClassName}
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-5 min-h-[52px] w-full rounded-xl bg-orange-700 px-4 text-base font-bold text-white shadow-sm transition-colors hover:bg-orange-800 disabled:bg-stone-300"
+          >
+            {isSubmitting
+              ? "少しお待ちください…"
+              : mode === "login"
+                ? "ログインする"
+                : "登録してはじめる"}
+          </button>
+        </form>
+
+        {errorMessage !== "" && (
+          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {errorMessage}
+          </p>
+        )}
+        {infoMessage !== "" && (
+          <p className="mt-4 rounded-lg bg-orange-50 px-3 py-2 text-sm leading-relaxed text-orange-900">
+            {infoMessage}
+          </p>
+        )}
+
+        <div className="mt-6 flex items-center gap-3">
+          <span className="h-px flex-1 bg-stone-200" />
+          <span className="text-sm text-stone-400">または</span>
+          <span className="h-px flex-1 bg-stone-200" />
+        </div>
+
         <button
           type="button"
-          onClick={handleLogin}
+          onClick={handleGoogleLogin}
           className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-stone-300 bg-white px-4 text-base font-bold text-stone-800 transition-colors hover:bg-stone-50"
         >
           <GoogleLogo />
           Googleでログイン
         </button>
-        {errorMessage !== "" && (
-          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {errorMessage}
-          </p>
-        )}
       </div>
 
       <p className="mt-6 text-center text-sm text-stone-500">
