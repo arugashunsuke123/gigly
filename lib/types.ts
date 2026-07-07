@@ -25,6 +25,28 @@ export type UserFormat = {
   instagramExample: string;
 };
 
+export type ExtractedEventData = {
+  eventName: string;
+  date: string;
+  openTime: string;
+  startTime: string;
+  venue: string;
+  advanceTicketPrice: string;
+  doorTicketPrice: string;
+  performerNames: string[];
+};
+
+export type GenerateResult = {
+  x: string;
+  instagram: string;
+};
+
+export type ApiResponse<T> = {
+  success: boolean;
+  data: T | null;
+  error: string | null;
+};
+
 export const MAX_PERFORMERS = 10;
 
 export const INITIAL_FORM_DATA: EventFormData = {

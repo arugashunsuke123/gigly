@@ -7,6 +7,7 @@ type Props = {
   value: EventFormData;
   onChange: (value: EventFormData) => void;
   onSubmit: () => void;
+  isGenerating: boolean;
 };
 
 const inputClassName =
@@ -22,7 +23,12 @@ function RequiredBadge() {
   );
 }
 
-export default function EventForm({ value, onChange, onSubmit }: Props) {
+export default function EventForm({
+  value,
+  onChange,
+  onSubmit,
+  isGenerating,
+}: Props) {
   const setField = <K extends keyof EventFormData>(
     field: K,
     fieldValue: EventFormData[K],
@@ -142,9 +148,10 @@ export default function EventForm({ value, onChange, onSubmit }: Props) {
 
         <button
           type="submit"
-          className="min-h-[56px] w-full rounded-xl bg-orange-700 px-4 text-lg font-bold text-white shadow-sm transition-colors hover:bg-orange-800"
+          disabled={isGenerating}
+          className="min-h-[56px] w-full rounded-xl bg-orange-700 px-4 text-lg font-bold text-white shadow-sm transition-colors hover:bg-orange-800 disabled:bg-stone-300"
         >
-          告知文をつくる
+          {isGenerating ? "告知文をつくっています…" : "告知文をつくる"}
         </button>
       </div>
     </form>

@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import EventForm from "./EventForm";
 import SourceTextInput from "./SourceTextInput";
-import { INITIAL_FORM_DATA, type EventFormData } from "@/lib/types";
+import {
+  INITIAL_FORM_DATA,
+  type ApiResponse,
+  type EventFormData,
+  type ExtractedEventData,
+  type GenerateResult,
+} from "@/lib/types";
 
 const PHASE_ORDER = ["paste", "confirm", "result"] as const;
 type Phase = (typeof PHASE_ORDER)[number];
@@ -13,6 +19,9 @@ const PHASE_LABELS: Record<Phase, string> = {
   confirm: "確認",
   result: "完成",
 };
+
+const NETWORK_ERROR_MESSAGE =
+  "通信に失敗しました。電波の良いところで、もう一度お試しください。";
 
 function PhaseStepper({ currentIndex }: { currentIndex: number }) {
   return (
@@ -63,21 +72,47 @@ function SectionTitle({ step, children }: { step: number; children: string }) {
   );
 }
 
+function ErrorNote({ message }: { message: string }) {
+  return (
+    <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      {message}
+    </p>
+  );
+}
+
 function ResultCard({ title, body }: { title: string; body: string }) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
       <h3 className="text-base font-bold text-stone-900">{title}</h3>
-      <p className="mt-3 whitespace-pre-wrap rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-600">
+      <p className="mt-3 whitespace-pre-wrap rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-700">
         {body}
       </p>
     </div>
   );
 }
 
+async function postJson<T>(url: string, payload: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const result = (await response.json()) as ApiResponse<T>;
+  if (!result.success || result.data === null) {
+    throw new Error(result.error ?? NETWORK_ERROR_MESSAGE);
+  }
+  return result.data;
+}
+
 export default function GeneratorApp() {
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceText, setSourceText] = useState("");
   const [formData, setFormData] = useState<EventFormData>(INITIAL_FORM_DATA);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractError, setExtractError] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState("");
+  const [result, setResult] = useState<GenerateResult | null>(null);
   const confirmSectionRef = useRef<HTMLElement>(null);
   const resultSectionRef = useRef<HTMLElement>(null);
 
@@ -92,12 +127,84 @@ export default function GeneratorApp() {
     }
   }, [phase]);
 
-  const handleExtract = () => {
-    setPhase("confirm");
+  const handleExtract = async () => {
+    setIsExtracting(true);
+    setExtractError("");
+    try {
+      const extracted = await postJson<ExtractedEventData>("/api/extract", {
+        sourceText,
+      });
+      setFormData({
+        eventName: extracted.eventName,
+        date: extracted.date,
+        openTime: extracted.openTime,
+        startTime: extracted.startTime,
+        venue: extracted.venue,
+        advanceTicketPrice: extracted.advanceTicketPrice,
+        doorTicketPrice: extracted.doorTicketPrice,
+        performers:
+          extracted.performerNames.length > 0
+            ? extracted.performerNames.map((name, index) => ({
+                id: `performer-extracted-${index + 1}`,
+                name,
+              }))
+            : INITIAL_FORM_DATA.performers,
+      });
+      setPhase("confirm");
+    } catch (error) {
+      setExtractError(
+        error instanceof Error ? error.message : NETWORK_ERROR_MESSAGE,
+      );
+    } finally {
+      setIsExtracting(false);
+    }
   };
 
-  const handleGenerate = () => {
-    setPhase("result");
+  const validateForm = (): string => {
+    if (formData.eventName.trim() === "") {
+      return "イベント名を入力してください。";
+    }
+    if (formData.date.trim() === "") {
+      return "日付を入力してください。";
+    }
+    if (formData.venue.trim() === "") {
+      return "会場名を入力してください。";
+    }
+    return "";
+  };
+
+  const handleGenerate = async () => {
+    const validationError = validateForm();
+    if (validationError !== "") {
+      setGenerateError(validationError);
+      return;
+    }
+
+    setIsGenerating(true);
+    setGenerateError("");
+    try {
+      const generated = await postJson<GenerateResult>("/api/generate", {
+        eventName: formData.eventName,
+        date: formData.date,
+        openTime: formData.openTime,
+        startTime: formData.startTime,
+        venue: formData.venue,
+        advanceTicketPrice: formData.advanceTicketPrice,
+        doorTicketPrice: formData.doorTicketPrice,
+        performerNames: formData.performers
+          .map((performer) => performer.name.trim())
+          .filter((name) => name !== ""),
+      });
+      setResult(generated);
+      setPhase("result");
+      resultSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    } catch (error) {
+      setGenerateError(
+        error instanceof Error ? error.message : NETWORK_ERROR_MESSAGE,
+      );
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -126,7 +233,9 @@ export default function GeneratorApp() {
           value={sourceText}
           onChange={setSourceText}
           onExtract={handleExtract}
+          isExtracting={isExtracting}
         />
+        {extractError !== "" && <ErrorNote message={extractError} />}
         {phase === "paste" && (
           <button
             type="button"
@@ -158,22 +267,18 @@ export default function GeneratorApp() {
             value={formData}
             onChange={setFormData}
             onSubmit={handleGenerate}
+            isGenerating={isGenerating}
           />
+          {generateError !== "" && <ErrorNote message={generateError} />}
         </section>
       )}
 
-      {phaseIndex >= 2 && (
+      {phaseIndex >= 2 && result !== null && (
         <section ref={resultSectionRef} className="mb-8 scroll-mt-4">
           <SectionTitle step={3}>できあがり</SectionTitle>
           <div className="flex flex-col gap-4">
-            <ResultCard
-              title="X（旧Twitter）用"
-              body="ここにX用の告知文が表示されます。（AIとの接続は次のステップで行います）"
-            />
-            <ResultCard
-              title="Instagram用"
-              body="ここにInstagram用の告知文が表示されます。（AIとの接続は次のステップで行います）"
-            />
+            <ResultCard title="X（旧Twitter）用" body={result.x} />
+            <ResultCard title="Instagram用" body={result.instagram} />
           </div>
         </section>
       )}
