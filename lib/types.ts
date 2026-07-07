@@ -14,6 +14,17 @@ export type EventFormData = {
   performers: Performer[];
 };
 
+export type PresetKey = "simple" | "lively" | "polite";
+
+export type StyleType = "preset" | "custom";
+
+export type UserFormat = {
+  styleType: StyleType;
+  presetKey: PresetKey | null;
+  xExample: string;
+  instagramExample: string;
+};
+
 export const MAX_PERFORMERS = 10;
 
 export const INITIAL_FORM_DATA: EventFormData = {

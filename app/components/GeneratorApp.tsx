@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import EventForm from "./EventForm";
 import SourceTextInput from "./SourceTextInput";
 import { INITIAL_FORM_DATA, type EventFormData } from "@/lib/types";
@@ -76,12 +74,7 @@ function ResultCard({ title, body }: { title: string; body: string }) {
   );
 }
 
-type Props = {
-  userEmail: string;
-};
-
-export default function GeneratorApp({ userEmail }: Props) {
-  const router = useRouter();
+export default function GeneratorApp() {
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceText, setSourceText] = useState("");
   const [formData, setFormData] = useState<EventFormData>(INITIAL_FORM_DATA);
@@ -107,25 +100,8 @@ export default function GeneratorApp({ userEmail }: Props) {
     setPhase("result");
   };
 
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.refresh();
-  };
-
   return (
-    <main className="mx-auto w-full max-w-lg px-4 py-6">
-      <div className="mb-4 flex items-center justify-between text-sm text-stone-500">
-        <span className="truncate">{userEmail}</span>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="ml-3 min-h-[44px] shrink-0 px-2 underline underline-offset-4 transition-colors hover:text-orange-800"
-        >
-          ログアウト
-        </button>
-      </div>
-
+    <div>
       <header className="mb-8 border-b border-stone-200 pb-6">
         <p className="text-xs font-semibold tracking-[0.25em] text-orange-700">
           LIVE INFO → SNS POST
@@ -201,6 +177,6 @@ export default function GeneratorApp({ userEmail }: Props) {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }
