@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { callGeminiJson, GeminiError } from "@/lib/gemini";
-import {
-  MAX_PERFORMERS,
-  type ApiResponse,
-  type ExtractedEventData,
-} from "@/lib/types";
+import type { ApiResponse, ExtractedEventData } from "@/lib/types";
 
-const MAX_SOURCE_TEXT_LENGTH = 2000;
-const EXTRACT_MAX_OUTPUT_TOKENS = 512;
+// 大型イベント（出演者が非常に多いフェス等）のラインナップも収まる余裕を持たせる
+const MAX_SOURCE_TEXT_LENGTH = 5000;
+const EXTRACT_MAX_OUTPUT_TOKENS = 2048;
 
 const EXTRACT_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -69,8 +66,7 @@ function validateExtracted(raw: unknown): ExtractedEventData {
     doorTicketPrice: toTrimmedString(record.doorTicketPrice),
     performerNames: rawPerformers
       .map(toTrimmedString)
-      .filter((name) => name !== "")
-      .slice(0, MAX_PERFORMERS),
+      .filter((name) => name !== ""),
   };
 }
 

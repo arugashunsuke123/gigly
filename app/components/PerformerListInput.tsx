@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { MAX_PERFORMERS, type Performer } from "@/lib/types";
+import type { Performer } from "@/lib/types";
 
 type Props = {
   performers: Performer[];
@@ -65,15 +65,13 @@ export default function PerformerListInput({ performers, onChange }: Props) {
           )}
         </div>
       ))}
-      {performers.length < MAX_PERFORMERS && (
-        <button
-          type="button"
-          onClick={addPerformer}
-          className="mt-1 min-h-[48px] w-full rounded-xl border border-dashed border-stone-400 text-base font-medium text-stone-600 transition-colors hover:border-orange-700 hover:text-orange-800"
-        >
-          ＋ 出演者を追加
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={addPerformer}
+        className="mt-1 min-h-[48px] w-full rounded-xl border border-dashed border-stone-400 text-base font-medium text-stone-600 transition-colors hover:border-orange-700 hover:text-orange-800"
+      >
+        ＋ 出演者を追加
+      </button>
     </div>
   );
 }

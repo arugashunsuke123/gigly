@@ -47,8 +47,6 @@ export type ApiResponse<T> = {
   error: string | null;
 };
 
-export const MAX_PERFORMERS = 10;
-
 export const INITIAL_FORM_DATA: EventFormData = {
   eventName: "",
   date: "",
