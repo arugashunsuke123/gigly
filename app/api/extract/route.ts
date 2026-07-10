@@ -1,8 +1,78 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { ApiResponse, ExtractedEventData } from "@/lib/types";
+import { callGeminiJson, GeminiError } from "@/lib/gemini";
+import {
+  MAX_PERFORMERS,
+  type ApiResponse,
+  type ExtractedEventData,
+} from "@/lib/types";
 
 const MAX_SOURCE_TEXT_LENGTH = 2000;
+const EXTRACT_MAX_OUTPUT_TOKENS = 512;
+
+const EXTRACT_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    eventName: { type: "STRING" },
+    date: { type: "STRING" },
+    openTime: { type: "STRING" },
+    startTime: { type: "STRING" },
+    venue: { type: "STRING" },
+    advanceTicketPrice: { type: "STRING" },
+    doorTicketPrice: { type: "STRING" },
+    performerNames: { type: "ARRAY", items: { type: "STRING" } },
+  },
+  required: [
+    "eventName",
+    "date",
+    "openTime",
+    "startTime",
+    "venue",
+    "advanceTicketPrice",
+    "doorTicketPrice",
+    "performerNames",
+  ],
+} as const;
+
+function buildSystemInstruction(): string {
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    "あなたは音楽イベントの告知文から情報を抽出するアシスタントです。",
+    "渡された文面から以下の項目を読み取り、JSONで返してください。",
+    "",
+    "ルール:",
+    "- 文面に書かれている情報だけを使う。推測や捏造は禁止。",
+    "- 読み取れない項目は空文字列（配列は空配列）にする。",
+    `- date は YYYY-MM-DD 形式。年の記載がない場合のみ、今日（${today}）以降で最も近いその月日の年を補う。`,
+    "- openTime / startTime は 24時間表記の HH:MM 形式（例: 18:30）。OPEN が開場、START が開演。",
+    "- advanceTicketPrice は前売料金、doorTicketPrice は当日料金。文面の表記のまま返す（例: ¥2,400 / 2400円）。",
+    "- performerNames は出演者・バンド・DJ の名義のみを文面の記載順に並べる。主催者名や会場名は含めない。",
+  ].join("\n");
+}
+
+function toTrimmedString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function validateExtracted(raw: unknown): ExtractedEventData {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const rawPerformers = Array.isArray(record.performerNames)
+    ? record.performerNames
+    : [];
+  return {
+    eventName: toTrimmedString(record.eventName),
+    date: toTrimmedString(record.date),
+    openTime: toTrimmedString(record.openTime),
+    startTime: toTrimmedString(record.startTime),
+    venue: toTrimmedString(record.venue),
+    advanceTicketPrice: toTrimmedString(record.advanceTicketPrice),
+    doorTicketPrice: toTrimmedString(record.doorTicketPrice),
+    performerNames: rawPerformers
+      .map(toTrimmedString)
+      .filter((name) => name !== "")
+      .slice(0, MAX_PERFORMERS),
+  };
+}
 
 function errorResponse(message: string, status: number) {
   return NextResponse.json<ApiResponse<never>>(
@@ -38,21 +108,29 @@ export async function POST(request: Request) {
     );
   }
 
-  // ステップ6で Gemini による読み取りに差し替えるダミー応答
-  const extracted: ExtractedEventData = {
-    eventName: "ネオンナイト Vol.3",
-    date: "2026-09-20",
-    openTime: "17:30",
-    startTime: "18:00",
-    venue: "月あかりホール",
-    advanceTicketPrice: "¥2,400",
-    doorTicketPrice: "¥2,900",
-    performerNames: ["ザ・ミッドナイツ", "青い彗星", "パレード楽団"],
-  };
+  try {
+    const raw = await callGeminiJson({
+      systemInstruction: buildSystemInstruction(),
+      userText: sourceText,
+      responseSchema: EXTRACT_RESPONSE_SCHEMA,
+      maxOutputTokens: EXTRACT_MAX_OUTPUT_TOKENS,
+    });
+    const extracted = validateExtracted(raw);
 
-  return NextResponse.json<ApiResponse<ExtractedEventData>>({
-    success: true,
-    data: extracted,
-    error: null,
-  });
+    return NextResponse.json<ApiResponse<ExtractedEventData>>({
+      success: true,
+      data: extracted,
+      error: null,
+    });
+  } catch (error) {
+    // 入力内容はログに残さない。エラー種別のみ記録する。
+    console.error(
+      "[extract] failed:",
+      error instanceof GeminiError ? error.message : "unexpected error",
+    );
+    return errorResponse(
+      "読み取りに失敗しました。少し時間をおいて、もう一度お試しください。",
+      502,
+    );
+  }
 }
