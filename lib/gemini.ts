@@ -3,7 +3,7 @@
 
 const GEMINI_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
-const DEFAULT_MODEL = "gemini-2.5-flash-lite";
+const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 export class GeminiError extends Error {

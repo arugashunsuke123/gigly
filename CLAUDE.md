@@ -48,7 +48,7 @@ MVP の目的は「バンド仲間や付き合いのあるハコに見せて、�
 - フロント: Next.js（App Router）/ TypeScript / React
 - デプロイ想定: Vercel
 - 認証・DB: Supabase（Auth = Google ログイン / Postgres = フォーマット保存のみ）
-- AI: **Google Gemini API**（デフォルトモデルは `gemini-2.5-flash-lite`。環境変数 `GEMINI_MODEL` で切り替え可能にし、品質が不足したら `gemini-2.5-flash` と比較して決める。実装時点で最新の安価なモデルを確認すること）
+- AI: **Google Gemini API**（デフォルトモデルは `gemini-3.1-flash-lite`。※旧デフォルトの `gemini-2.5-flash-lite` は新規ユーザー提供終了のため差し替え済み・2026-07-10。環境変数 `GEMINI_MODEL` で切り替え可能にし、品質が不足したら上位の Flash 系と比較して決める。実装時点で最新の安価なモデルを確認すること）
 - バックエンド: Next.js の API Route を 2 本（`/app/api/extract/route.ts`＝貼り付け文からの情報読み取り、`/app/api/generate/route.ts`＝告知文生成）
 - スタイル: シンプルで良い。スマホでも PC でも崩れないレスポンシブ 1 カラム。
 
