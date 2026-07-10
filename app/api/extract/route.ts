@@ -17,6 +17,7 @@ const EXTRACT_RESPONSE_SCHEMA = {
     venue: { type: "STRING" },
     advanceTicketPrice: { type: "STRING" },
     doorTicketPrice: { type: "STRING" },
+    reservationLink: { type: "STRING" },
     performerNames: { type: "ARRAY", items: { type: "STRING" } },
   },
   required: [
@@ -27,6 +28,7 @@ const EXTRACT_RESPONSE_SCHEMA = {
     "venue",
     "advanceTicketPrice",
     "doorTicketPrice",
+    "reservationLink",
     "performerNames",
   ],
 } as const;
@@ -43,6 +45,7 @@ function buildSystemInstruction(): string {
     `- date は YYYY-MM-DD 形式。年の記載がない場合のみ、今日（${today}）以降で最も近いその月日の年を補う。`,
     "- openTime / startTime は 24時間表記の HH:MM 形式（例: 18:30）。OPEN が開場、START が開演。",
     "- advanceTicketPrice は前売料金、doorTicketPrice は当日料金。文面の表記のまま返す（例: ¥2,400 / 2400円）。",
+    "- reservationLink は予約・チケット購入用の URL（https:// などで始まるもの）を一字一句そのまま返す。URL の記載がなければ空文字列（「DMで予約」等の文章は含めない）。",
     "- performerNames は出演者・バンド・DJ の名義のみを文面の記載順に並べる。主催者名や会場名は含めない。",
   ].join("\n");
 }
@@ -64,6 +67,7 @@ function validateExtracted(raw: unknown): ExtractedEventData {
     venue: toTrimmedString(record.venue),
     advanceTicketPrice: toTrimmedString(record.advanceTicketPrice),
     doorTicketPrice: toTrimmedString(record.doorTicketPrice),
+    reservationLink: toTrimmedString(record.reservationLink),
     performerNames: rawPerformers
       .map(toTrimmedString)
       .filter((name) => name !== ""),

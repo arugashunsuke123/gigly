@@ -35,6 +35,9 @@ export default function FormatSetup({
   const [instagramExample, setInstagramExample] = useState(
     initialFormat?.instagramExample ?? "",
   );
+  const [reservationLink, setReservationLink] = useState(
+    initialFormat?.reservationLink ?? "",
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -74,12 +77,14 @@ export default function FormatSetup({
               presetKey: null,
               xExample: xExample.trim(),
               instagramExample: instagramExample.trim(),
+              reservationLink: reservationLink.trim(),
             }
           : {
               styleType: "preset",
               presetKey: selection,
               xExample: "",
               instagramExample: "",
+              reservationLink: reservationLink.trim(),
             };
 
       await saveFormat(supabase, user.id, format);
@@ -202,6 +207,24 @@ export default function FormatSetup({
           </p>
         </div>
       )}
+
+      <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
+        <label className="block">
+          <span className="text-sm font-semibold text-stone-700">
+            いつもの予約リンク（あれば）
+          </span>
+          <input
+            type="url"
+            value={reservationLink}
+            onChange={(event) => setReservationLink(event.target.value)}
+            placeholder="例: https://ticket.example.com/your-page"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-700 focus:outline-none"
+          />
+        </label>
+        <p className="mt-2 text-sm leading-relaxed text-stone-500">
+          毎回使っている予約フォームやチケットページのURL。登録しておくと、告知文をつくるときにワンタップで入れられます。
+        </p>
+      </div>
 
       {errorMessage !== "" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">

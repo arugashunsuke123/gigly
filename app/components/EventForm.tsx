@@ -8,6 +8,8 @@ type Props = {
   onChange: (value: EventFormData) => void;
   onSubmit: () => void;
   isGenerating: boolean;
+  usualReservationLink: string;
+  extractedReservationLink: string;
 };
 
 const inputClassName =
@@ -23,11 +25,37 @@ function RequiredBadge() {
   );
 }
 
+function LinkSourceChip({
+  label,
+  isActive,
+  onClick,
+}: {
+  label: string;
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors ${
+        isActive
+          ? "border-orange-700 bg-orange-700 text-white"
+          : "border-stone-300 bg-white text-stone-600 hover:border-orange-700 hover:text-orange-800"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
 export default function EventForm({
   value,
   onChange,
   onSubmit,
   isGenerating,
+  usualReservationLink,
+  extractedReservationLink,
 }: Props) {
   const setField = <K extends keyof EventFormData>(
     field: K,
@@ -134,6 +162,44 @@ export default function EventForm({
               className={inputClassName}
             />
           </label>
+        </div>
+
+        <div>
+          <span className={labelTextClassName}>予約リンク</span>
+          {(usualReservationLink !== "" || extractedReservationLink !== "") && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {usualReservationLink !== "" && (
+                <LinkSourceChip
+                  label="いつものリンクを使う"
+                  isActive={value.reservationLink === usualReservationLink}
+                  onClick={() =>
+                    setField("reservationLink", usualReservationLink)
+                  }
+                />
+              )}
+              {extractedReservationLink !== "" && (
+                <LinkSourceChip
+                  label="文面のリンクを使う"
+                  isActive={value.reservationLink === extractedReservationLink}
+                  onClick={() =>
+                    setField("reservationLink", extractedReservationLink)
+                  }
+                />
+              )}
+            </div>
+          )}
+          <input
+            type="url"
+            value={value.reservationLink}
+            onChange={(event) =>
+              setField("reservationLink", event.target.value)
+            }
+            placeholder="例: https://ticket.example.com/your-page"
+            className={inputClassName}
+          />
+          <p className="mt-1.5 text-sm text-stone-500">
+            空のままなら、告知文にリンクは入りません。
+          </p>
         </div>
 
         <div>

@@ -61,7 +61,7 @@ export default function AppShell({ userEmail, initialFormat }: Props) {
           }
         />
       ) : (
-        <GeneratorApp />
+        <GeneratorApp usualReservationLink={format?.reservationLink ?? ""} />
       )}
     </main>
   );

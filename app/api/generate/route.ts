@@ -6,6 +6,7 @@ import { PRESETS } from "@/lib/presets";
 import type { ApiResponse, GenerateResult, UserFormat } from "@/lib/types";
 
 const MAX_FIELD_LENGTH = 100;
+const MAX_LINK_LENGTH = 300;
 const GENERATE_MAX_OUTPUT_TOKENS = 2048;
 const GENERATE_TEMPERATURE = 0.7;
 
@@ -26,6 +27,7 @@ type GenerateRequest = {
   venue: string;
   advanceTicketPrice: string;
   doorTicketPrice: string;
+  reservationLink: string;
   performerNames: string[];
 };
 
@@ -69,6 +71,14 @@ function parseRequest(body: unknown): GenerateRequest | string {
     return "会場名を入力してください。";
   }
 
+  const reservationLink = record.reservationLink;
+  if (
+    typeof reservationLink !== "string" ||
+    reservationLink.length > MAX_LINK_LENGTH
+  ) {
+    return "予約リンクの形式が正しくありません。";
+  }
+
   const performerNames = record.performerNames;
   if (
     !Array.isArray(performerNames) ||
@@ -87,6 +97,7 @@ function parseRequest(body: unknown): GenerateRequest | string {
     venue: record.venue as string,
     advanceTicketPrice: record.advanceTicketPrice as string,
     doorTicketPrice: record.doorTicketPrice as string,
+    reservationLink: reservationLink.trim(),
     performerNames: performerNames.filter((name) => name.trim() !== ""),
   };
 }
@@ -119,6 +130,9 @@ function buildFactsBlock(input: GenerateRequest): string {
     lines.push(
       `前売: ${input.advanceTicketPrice || "（記載なし）"} / 当日: ${input.doorTicketPrice || "（記載なし）"}`,
     );
+  }
+  if (input.reservationLink !== "") {
+    lines.push(`予約リンク: ${input.reservationLink}`);
   }
   if (input.performerNames.length > 0) {
     lines.push("出演者（この順番のまま使うこと）:");
@@ -165,6 +179,7 @@ function buildSystemInstruction(format: UserFormat): string {
     "## 共通ルール",
     "- 事実の捏造禁止。イベント情報にない日時・料金・場所・出演者・特典を書かない。",
     "- 出演者の名義は一字一句そのまま使う。順番も変えない。",
+    "- 予約リンクがある場合は URL を一字一句そのまま載せる（短縮・改変しない）。予約リンクがない場合は予約導線について書かない。",
     "- 冗長な前置きや締めの定型文を入れない。簡潔に。",
     "- 絵文字は使いすぎない（文体の手本に合わせ、なければ控えめ〜なし）。",
     "",

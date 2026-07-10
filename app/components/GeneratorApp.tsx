@@ -152,10 +152,18 @@ async function postJson<T>(url: string, payload: unknown): Promise<T> {
   return result.data;
 }
 
-export default function GeneratorApp() {
+export default function GeneratorApp({
+  usualReservationLink,
+}: {
+  usualReservationLink: string;
+}) {
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceText, setSourceText] = useState("");
-  const [formData, setFormData] = useState<EventFormData>(INITIAL_FORM_DATA);
+  const [formData, setFormData] = useState<EventFormData>(() => ({
+    ...INITIAL_FORM_DATA,
+    reservationLink: usualReservationLink,
+  }));
+  const [extractedReservationLink, setExtractedReservationLink] = useState("");
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractError, setExtractError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -182,6 +190,7 @@ export default function GeneratorApp() {
       const extracted = await postJson<ExtractedEventData>("/api/extract", {
         sourceText,
       });
+      setExtractedReservationLink(extracted.reservationLink);
       setFormData({
         eventName: extracted.eventName,
         date: extracted.date,
@@ -190,6 +199,10 @@ export default function GeneratorApp() {
         venue: extracted.venue,
         advanceTicketPrice: extracted.advanceTicketPrice,
         doorTicketPrice: extracted.doorTicketPrice,
+        reservationLink:
+          extracted.reservationLink !== ""
+            ? extracted.reservationLink
+            : usualReservationLink,
         performers:
           extracted.performerNames.length > 0
             ? extracted.performerNames.map((name, index) => ({
@@ -239,6 +252,7 @@ export default function GeneratorApp() {
         venue: formData.venue,
         advanceTicketPrice: formData.advanceTicketPrice,
         doorTicketPrice: formData.doorTicketPrice,
+        reservationLink: formData.reservationLink.trim(),
         performerNames: formData.performers
           .map((performer) => performer.name.trim())
           .filter((name) => name !== ""),
@@ -316,6 +330,8 @@ export default function GeneratorApp() {
             onChange={setFormData}
             onSubmit={handleGenerate}
             isGenerating={isGenerating}
+            usualReservationLink={usualReservationLink}
+            extractedReservationLink={extractedReservationLink}
           />
           {generateError !== "" && <ErrorNote message={generateError} />}
         </section>

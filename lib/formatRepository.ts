@@ -6,6 +6,7 @@ type FormatRow = {
   preset_key: string | null;
   x_example: string | null;
   instagram_example: string | null;
+  reservation_link: string | null;
 };
 
 function rowToFormat(row: FormatRow): UserFormat {
@@ -14,6 +15,7 @@ function rowToFormat(row: FormatRow): UserFormat {
     presetKey: (row.preset_key as PresetKey | null) ?? null,
     xExample: row.x_example ?? "",
     instagramExample: row.instagram_example ?? "",
+    reservationLink: row.reservation_link ?? "",
   };
 }
 
@@ -23,7 +25,9 @@ export async function fetchFormat(
 ): Promise<UserFormat | null> {
   const { data, error } = await supabase
     .from("formats")
-    .select("style_type, preset_key, x_example, instagram_example")
+    .select(
+      "style_type, preset_key, x_example, instagram_example, reservation_link",
+    )
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -44,6 +48,7 @@ export async function saveFormat(
     preset_key: format.presetKey,
     x_example: format.xExample,
     instagram_example: format.instagramExample,
+    reservation_link: format.reservationLink,
     updated_at: new Date().toISOString(),
   });
 
