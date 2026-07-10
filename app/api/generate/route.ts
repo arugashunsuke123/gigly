@@ -1,9 +1,22 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { ApiResponse, GenerateResult } from "@/lib/types";
+import { callGeminiJson, GeminiError } from "@/lib/gemini";
+import { fetchFormat } from "@/lib/formatRepository";
+import { PRESETS } from "@/lib/presets";
+import type { ApiResponse, GenerateResult, UserFormat } from "@/lib/types";
 
 const MAX_FIELD_LENGTH = 100;
-const MAX_PERFORMER_COUNT = 10;
+const GENERATE_MAX_OUTPUT_TOKENS = 2048;
+const GENERATE_TEMPERATURE = 0.7;
+
+const GENERATE_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    x: { type: "STRING" },
+    instagram: { type: "STRING" },
+  },
+  required: ["x", "instagram"],
+} as const;
 
 type GenerateRequest = {
   eventName: string;
@@ -59,7 +72,6 @@ function parseRequest(body: unknown): GenerateRequest | string {
   const performerNames = record.performerNames;
   if (
     !Array.isArray(performerNames) ||
-    performerNames.length > MAX_PERFORMER_COUNT ||
     performerNames.some(
       (name) => typeof name !== "string" || name.length > MAX_FIELD_LENGTH,
     )
@@ -79,47 +91,107 @@ function parseRequest(body: unknown): GenerateRequest | string {
   };
 }
 
-// ステップ7で Gemini による生成に差し替えるダミー実装
-function buildDummyResult(input: GenerateRequest): GenerateResult {
-  const performersLine = input.performerNames.join(" / ");
-  const timeLine =
-    input.openTime !== "" || input.startTime !== ""
-      ? `OPEN ${input.openTime} / START ${input.startTime}`
-      : "";
-  const priceLine =
-    input.advanceTicketPrice !== "" || input.doorTicketPrice !== ""
-      ? `前売 ${input.advanceTicketPrice} / 当日 ${input.doorTicketPrice}`
-      : "";
+const WEEKDAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 
-  const x = [
-    `【${input.eventName}】`,
-    `${input.date} at ${input.venue}`,
-    timeLine,
-    priceLine,
-    performersLine !== "" ? `出演: ${performersLine}` : "",
-    "",
-    "（これはダミーの告知文です。次のステップでAIが生成します）",
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
+function formatJapaneseDate(isoDate: string): string {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) {
+    return isoDate;
+  }
+  const [, year, month, day] = match;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  const weekday = WEEKDAY_LABELS[date.getDay()];
+  return `${Number(month)}月${Number(day)}日(${weekday})`;
+}
 
-  const instagram = [
-    `${input.eventName}`,
-    "",
-    `${input.date}`,
-    `${input.venue}`,
-    timeLine,
-    priceLine,
-    "",
-    "出演:",
-    ...input.performerNames.map((name) => `・${name}`),
-    "",
-    "（これはダミーの告知文です。次のステップでAIが生成します）",
-  ]
-    .filter((line, index, lines) => !(line === "" && lines[index - 1] === ""))
-    .join("\n");
+function buildFactsBlock(input: GenerateRequest): string {
+  const lines = [
+    `イベント名: ${input.eventName}`,
+    `日付: ${formatJapaneseDate(input.date)}`,
+  ];
+  if (input.openTime !== "" || input.startTime !== "") {
+    lines.push(
+      `開場: ${input.openTime || "（記載なし）"} / 開演: ${input.startTime || "（記載なし）"}`,
+    );
+  }
+  lines.push(`会場: ${input.venue}`);
+  if (input.advanceTicketPrice !== "" || input.doorTicketPrice !== "") {
+    lines.push(
+      `前売: ${input.advanceTicketPrice || "（記載なし）"} / 当日: ${input.doorTicketPrice || "（記載なし）"}`,
+    );
+  }
+  if (input.performerNames.length > 0) {
+    lines.push("出演者（この順番のまま使うこと）:");
+    input.performerNames.forEach((name, index) => {
+      lines.push(`${index + 1}. ${name}`);
+    });
+  }
+  return lines.join("\n");
+}
 
-  return { x, instagram };
+function buildStyleInstruction(format: UserFormat): string {
+  if (format.styleType === "custom") {
+    const parts = ["## 文体の手本（このユーザーの過去の告知文）"];
+    if (format.xExample !== "") {
+      parts.push("### X用の手本", format.xExample);
+    }
+    if (format.instagramExample !== "") {
+      parts.push("### Instagram用の手本", format.instagramExample);
+    }
+    parts.push(
+      "手本の口調・改行の仕方・絵文字や記号の使い方の癖を真似ること。",
+      "ただし手本に含まれる過去のイベント情報（イベント名・日付・会場・出演者・料金）は絶対に新しい告知文に混ぜないこと。使ってよい事実は「イベント情報」ブロックのものだけ。",
+    );
+    return parts.join("\n");
+  }
+
+  const preset = PRESETS.find((item) => item.key === format.presetKey);
+  if (!preset) {
+    return "## 文体: 情報を整理して短く、飾らない定番の告知文にすること。";
+  }
+  return [
+    `## 文体: プリセット「${preset.name}」`,
+    preset.description,
+    "### 雰囲気の参考例（架空のイベント。内容は絶対に流用しないこと）",
+    preset.sample,
+  ].join("\n");
+}
+
+function buildSystemInstruction(format: UserFormat): string {
+  return [
+    "あなたは音楽イベントの告知文を書くアシスタントです。",
+    "渡された「イベント情報」だけを使い、X用とInstagram用の告知文をJSONで返してください。",
+    "",
+    "## 共通ルール",
+    "- 事実の捏造禁止。イベント情報にない日時・料金・場所・出演者・特典を書かない。",
+    "- 出演者の名義は一字一句そのまま使う。順番も変えない。",
+    "- 冗長な前置きや締めの定型文を入れない。簡潔に。",
+    "- 絵文字は使いすぎない（文体の手本に合わせ、なければ控えめ〜なし）。",
+    "",
+    "## X用（キー: x）",
+    "- 140〜280字程度。短くまとめる。",
+    "- 日付・会場・時間・料金を簡潔に含め、出演者の名義を本文に入れる。",
+    "- ハッシュタグは3〜5個（イベント名・会場名・#ライブ など）。過剰に付けない。",
+    "",
+    "## Instagram用（キー: instagram）",
+    "- やや長め。改行を多めにして読みやすく。",
+    "- 出演者名義は箇条書き風に並べる。",
+    "- 日付・会場・開場/開演・料金を見やすく整理して含める。",
+    "- ハッシュタグは末尾にまとめて多め（10個程度まで）。",
+    "",
+    buildStyleInstruction(format),
+  ].join("\n");
+}
+
+function validateGenerated(raw: unknown): GenerateResult | null {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  if (typeof record.x !== "string" || record.x.trim() === "") {
+    return null;
+  }
+  if (typeof record.instagram !== "string" || record.instagram.trim() === "") {
+    return null;
+  }
+  return { x: record.x.trim(), instagram: record.instagram.trim() };
 }
 
 export async function POST(request: Request) {
@@ -143,9 +215,52 @@ export async function POST(request: Request) {
     return errorResponse(parsed, 400);
   }
 
-  return NextResponse.json<ApiResponse<GenerateResult>>({
-    success: true,
-    data: buildDummyResult(parsed),
-    error: null,
-  });
+  let format: UserFormat | null;
+  try {
+    format = await fetchFormat(supabase, user.id);
+  } catch {
+    return errorResponse(
+      "フォーマットの読み込みに失敗しました。もう一度お試しください。",
+      500,
+    );
+  }
+  if (format === null) {
+    return errorResponse(
+      "告知文のフォーマットが未登録です。設定画面から登録してください。",
+      400,
+    );
+  }
+
+  try {
+    const raw = await callGeminiJson({
+      systemInstruction: buildSystemInstruction(format),
+      userText: `## イベント情報\n${buildFactsBlock(parsed)}`,
+      responseSchema: GENERATE_RESPONSE_SCHEMA,
+      maxOutputTokens: GENERATE_MAX_OUTPUT_TOKENS,
+      temperature: GENERATE_TEMPERATURE,
+    });
+    const result = validateGenerated(raw);
+    if (result === null) {
+      return errorResponse(
+        "告知文をうまく作れませんでした。もう一度お試しください。",
+        502,
+      );
+    }
+
+    return NextResponse.json<ApiResponse<GenerateResult>>({
+      success: true,
+      data: result,
+      error: null,
+    });
+  } catch (error) {
+    // 入力内容はログに残さない。エラー種別のみ記録する。
+    console.error(
+      "[generate] failed:",
+      error instanceof GeminiError ? error.message : "unexpected error",
+    );
+    return errorResponse(
+      "告知文の生成に失敗しました。少し時間をおいて、もう一度お試しください。",
+      502,
+    );
+  }
 }
