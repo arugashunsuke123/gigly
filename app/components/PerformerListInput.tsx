@@ -38,6 +38,17 @@ export default function PerformerListInput({ performers, onChange }: Props) {
     );
   };
 
+  const movePerformer = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= performers.length) {
+      return;
+    }
+    const reordered = [...performers];
+    reordered[index] = performers[targetIndex];
+    reordered[targetIndex] = performers[index];
+    onChange(reordered);
+  };
+
   return (
     <div className="flex flex-col gap-2">
       {performers.map((performer, index) => (
@@ -55,13 +66,33 @@ export default function PerformerListInput({ performers, onChange }: Props) {
             className="min-h-[48px] w-full flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-700 focus:outline-none"
           />
           {performers.length > 1 && (
-            <button
-              type="button"
-              onClick={() => removePerformer(performer.id)}
-              className="min-h-[44px] shrink-0 rounded-lg px-2 text-sm text-stone-500 transition-colors hover:text-red-700"
-            >
-              削除
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => movePerformer(index, -1)}
+                disabled={index === 0}
+                aria-label={`${index + 1}組目を上へ移動`}
+                className="min-h-[44px] w-9 shrink-0 rounded-lg border border-stone-300 bg-white text-base text-stone-600 transition-colors hover:border-orange-700 hover:text-orange-800 disabled:border-stone-200 disabled:text-stone-300"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                onClick={() => movePerformer(index, 1)}
+                disabled={index === performers.length - 1}
+                aria-label={`${index + 1}組目を下へ移動`}
+                className="min-h-[44px] w-9 shrink-0 rounded-lg border border-stone-300 bg-white text-base text-stone-600 transition-colors hover:border-orange-700 hover:text-orange-800 disabled:border-stone-200 disabled:text-stone-300"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                onClick={() => removePerformer(performer.id)}
+                className="min-h-[44px] shrink-0 rounded-lg px-2 text-sm text-stone-500 transition-colors hover:text-red-700"
+              >
+                削除
+              </button>
+            </>
           )}
         </div>
       ))}
