@@ -80,10 +80,58 @@ function ErrorNote({ message }: { message: string }) {
   );
 }
 
+const COPY_FEEDBACK_DURATION_MS = 2000;
+
 function ResultCard({ title, body }: { title: string; body: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(body);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+    if (resetTimerRef.current !== null) {
+      clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = setTimeout(() => {
+      setCopyState("idle");
+    }, COPY_FEEDBACK_DURATION_MS);
+  };
+
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-      <h3 className="text-base font-bold text-stone-900">{title}</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-base font-bold text-stone-900">{title}</h3>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={`min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+            copyState === "copied"
+              ? "border-orange-700 bg-orange-700 text-white"
+              : "border-orange-700 bg-white text-orange-800 hover:bg-orange-50"
+          }`}
+        >
+          {copyState === "copied" ? "コピーしました" : "コピーする"}
+        </button>
+      </div>
+      {copyState === "failed" && (
+        <p className="mt-2 text-sm text-red-700">
+          コピーできませんでした。文章を長押しして選択・コピーしてください。
+        </p>
+      )}
       <p className="mt-3 whitespace-pre-wrap rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-700">
         {body}
       </p>
