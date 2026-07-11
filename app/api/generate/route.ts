@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { callGeminiJson, GeminiError } from "@/lib/gemini";
 import { fetchFormat } from "@/lib/formatRepository";
 import { PRESETS } from "@/lib/presets";
+import { compressPerformersForX, isOverXLimit } from "@/lib/xTextLimit";
 import type { ApiResponse, GenerateResult, UserFormat } from "@/lib/types";
 
 const MAX_FIELD_LENGTH = 100;
@@ -265,9 +266,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // Xの文字数制限を超えるときだけ、出演者一覧を「その他出演者多数」に畳む
+    const x = isOverXLimit(result.x)
+      ? compressPerformersForX(result.x, parsed.performerNames)
+      : result.x;
+
     return NextResponse.json<ApiResponse<GenerateResult>>({
       success: true,
-      data: result,
+      data: { x, instagram: result.instagram },
       error: null,
     });
   } catch (error) {
