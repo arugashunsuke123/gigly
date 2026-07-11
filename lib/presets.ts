@@ -20,7 +20,7 @@ export const PRESETS: Preset[] = [
 月あかりホール
 
 出演
-w/
+Qoonelu
 ザ・ミッドナイツ
 青い彗星
 パレード楽団
@@ -45,7 +45,7 @@ https://ticket.example.com/your-page`,
 📍月あかりホール
 
 👥出演
-w/
+Qoonelu
 ザ・ミッドナイツ
 青い彗星
 パレード楽団
