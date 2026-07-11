@@ -15,7 +15,7 @@ export type EventFormData = {
   performers: Performer[];
 };
 
-export type PresetKey = "simple" | "lively" | "polite";
+export type PresetKey = "simple" | "pop";
 
 export type StyleType = "preset" | "custom";
 

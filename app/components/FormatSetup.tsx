@@ -157,12 +157,17 @@ export default function FormatSetup({
               : "border-stone-200 hover:border-stone-300"
           }`}
         >
-          <span className="flex items-center justify-between">
-            <span className="text-base font-bold text-stone-900">
-              自分の告知文をお手本にする
+          <span className="flex items-center justify-between gap-2">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-bold text-stone-900">
+                自分の告知文をお手本にする
+              </span>
+              <span className="rounded-full border border-orange-300 bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-800">
+                おすすめ
+              </span>
             </span>
             {selection === "custom" && (
-              <span className="rounded-full bg-orange-700 px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="shrink-0 rounded-full bg-orange-700 px-2.5 py-0.5 text-xs font-bold text-white">
                 選択中
               </span>
             )}

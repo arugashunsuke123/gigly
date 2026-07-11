@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isPresetKey } from "./presets";
 import type { PresetKey, StyleType, UserFormat } from "./types";
 
 type FormatRow = {
@@ -9,10 +10,18 @@ type FormatRow = {
   reservation_link: string | null;
 };
 
+// 廃止済みのプリセットキーがDBに残っていた場合は「シンプル」として扱う
+function toPresetKey(value: string | null): PresetKey | null {
+  if (value === null) {
+    return null;
+  }
+  return isPresetKey(value) ? value : "simple";
+}
+
 function rowToFormat(row: FormatRow): UserFormat {
   return {
     styleType: row.style_type as StyleType,
-    presetKey: (row.preset_key as PresetKey | null) ?? null,
+    presetKey: toPresetKey(row.preset_key),
     xExample: row.x_example ?? "",
     instagramExample: row.instagram_example ?? "",
     reservationLink: row.reservation_link ?? "",
