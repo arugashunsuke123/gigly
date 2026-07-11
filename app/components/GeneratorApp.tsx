@@ -132,7 +132,7 @@ function ResultCard({ title, body }: { title: string; body: string }) {
           コピーできませんでした。文章を長押しして選択・コピーしてください。
         </p>
       )}
-      <p className="mt-3 whitespace-pre-wrap rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-700">
+      <p className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-700">
         {body}
       </p>
     </div>
@@ -316,11 +316,14 @@ export default function GeneratorApp({
             読み取った内容が正しいか確認してください。間違いがあればここで直せます。
           </p>
           {sourceText.trim() !== "" && (
-            <details className="mb-3 rounded-xl border border-stone-200 bg-white">
+            <details className="group mb-3 rounded-xl border border-stone-200 bg-white">
               <summary className="cursor-pointer list-none px-4 py-3 text-base font-medium text-orange-800">
-                ▸ 貼り付けた文面をもう一度見る
+                <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+                  ▸
+                </span>
+                貼り付けた文面をもう一度見る
               </summary>
-              <p className="whitespace-pre-wrap border-t border-stone-200 px-4 py-3 text-base leading-relaxed text-stone-700">
+              <p className="whitespace-pre-wrap [overflow-wrap:anywhere] border-t border-stone-200 px-4 py-3 text-base leading-relaxed text-stone-700">
                 {sourceText}
               </p>
             </details>
