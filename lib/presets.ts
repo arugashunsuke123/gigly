@@ -12,13 +12,26 @@ export const PRESETS: Preset[] = [
     key: "simple",
     name: "シンプル",
     description: "情報を整理して短く。飾らない定番の型。",
-    sample: `9/20(土)「ネオンナイト Vol.3」
-月あかりホール
-OPEN 17:30 / START 18:00
-前売 ¥2,400 / 当日 ¥2,900
-出演: ザ・ミッドナイツ / 青い彗星 / パレード楽団
+    sample: `【情報解禁】
 
-ご予約お待ちしています。`,
+2026年9月20日(土)
+「ネオンナイト Vol.3」
+
+月あかりホール
+
+出演
+w/
+ザ・ミッドナイツ
+青い彗星
+パレード楽団
+
+OPEN/START
+17:30/18:00
+ADV/DOOR
+前売 2,400 / 当日 2,900
+
+ご予約こちらから
+https://ticket.example.com/your-page`,
   },
   {
     key: "lively",

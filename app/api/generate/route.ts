@@ -112,7 +112,7 @@ function formatJapaneseDate(isoDate: string): string {
   const [, year, month, day] = match;
   const date = new Date(Number(year), Number(month) - 1, Number(day));
   const weekday = WEEKDAY_LABELS[date.getDay()];
-  return `${Number(month)}月${Number(day)}日(${weekday})`;
+  return `${year}年${Number(month)}月${Number(day)}日(${weekday})`;
 }
 
 function buildFactsBlock(input: GenerateRequest): string {
@@ -166,8 +166,12 @@ function buildStyleInstruction(format: UserFormat): string {
   return [
     `## 文体: プリセット「${preset.name}」`,
     preset.description,
-    "### 雰囲気の参考例（架空のイベント。内容は絶対に流用しないこと）",
+    "### 型の見本（架空のイベント）",
     preset.sample,
+    "### 見本の使い方",
+    "- X用・Instagram用とも、見本の構成に忠実に従うこと（行の分け方・項目の並び・ラベルの書き方をそのまま使う）。",
+    "- 見本の中の事実（日付・イベント名・会場・出演者・料金・URL）は架空なので絶対に使わず、「イベント情報」の事実に差し替えること。",
+    "- イベント情報にない項目（例: 料金や予約リンクが未記載）は、その行ごと省くこと。",
   ].join("\n");
 }
 
