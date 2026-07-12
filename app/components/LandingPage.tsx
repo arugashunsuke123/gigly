@@ -100,11 +100,37 @@ export default function LandingPage() {
           <p className="mt-3 text-sm text-stone-500">
             無料で使えます（Googleアカウントですぐ始められます）
           </p>
+          <p className="mt-3 inline-flex items-center rounded-full bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
+            入力したイベント情報は保存されません
+          </p>
         </div>
       </section>
 
       <section className="mt-12">
         <SamplePreview />
+      </section>
+
+      <section className="mt-10 rounded-2xl bg-stone-900 p-6">
+        <h2 className="text-center text-lg font-bold text-white">
+          解禁前の情報も、安心。
+        </h2>
+        <p className="mt-2 text-center text-sm leading-relaxed text-stone-300">
+          Giglyは「入力した情報を保存しない」設計です。
+        </p>
+        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-stone-200">
+          <li className="flex gap-2">
+            <span className="font-bold text-orange-400">✓</span>
+            入力したイベント情報は、どこにも保存されません
+          </li>
+          <li className="flex gap-2">
+            <span className="font-bold text-orange-400">✓</span>
+            使われるのは告知文の生成、その一度きりです
+          </li>
+          <li className="flex gap-2">
+            <span className="font-bold text-orange-400">✓</span>
+            だから情報解禁前の告知づくりにも安心して使えます
+          </li>
+        </ul>
       </section>
 
       <section className="mt-14">
@@ -152,14 +178,6 @@ export default function LandingPage() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="mt-14 rounded-2xl bg-stone-900 p-6 text-center">
-        <h2 className="text-lg font-bold text-white">解禁前の情報も、安心。</h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-300">
-          入力したイベント情報は告知文の生成にのみ使われ、保存されません。
-          情報解禁前の告知づくりにも使えます。
-        </p>
       </section>
 
       <section className="mt-10">
