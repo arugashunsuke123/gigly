@@ -164,6 +164,19 @@ export default function EventForm({
           </label>
         </div>
 
+        <label className="block">
+          <span className={labelTextClassName}>
+            その他の料金（学割など・任意）
+          </span>
+          <input
+            type="text"
+            value={value.otherTicketInfo}
+            onChange={(event) => setField("otherTicketInfo", event.target.value)}
+            placeholder="例: 学生 ¥1,500 / U18 無料"
+            className={inputClassName}
+          />
+        </label>
+
         <div>
           <span className={labelTextClassName}>予約リンク</span>
           {(usualReservationLink !== "" || extractedReservationLink !== "") && (

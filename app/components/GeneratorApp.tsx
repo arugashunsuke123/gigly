@@ -212,6 +212,7 @@ export default function GeneratorApp({
         venue: extracted.venue,
         advanceTicketPrice: extracted.advanceTicketPrice,
         doorTicketPrice: extracted.doorTicketPrice,
+        otherTicketInfo: extracted.otherTicketInfo,
         reservationLink:
           extracted.reservationLink !== ""
             ? extracted.reservationLink
@@ -265,6 +266,7 @@ export default function GeneratorApp({
         venue: formData.venue,
         advanceTicketPrice: formData.advanceTicketPrice,
         doorTicketPrice: formData.doorTicketPrice,
+        otherTicketInfo: formData.otherTicketInfo,
         reservationLink: formData.reservationLink.trim(),
         performerNames: formData.performers
           .map((performer) => performer.name.trim())

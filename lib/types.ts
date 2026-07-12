@@ -11,6 +11,7 @@ export type EventFormData = {
   venue: string;
   advanceTicketPrice: string;
   doorTicketPrice: string;
+  otherTicketInfo: string;
   reservationLink: string;
   performers: Performer[];
 };
@@ -35,6 +36,7 @@ export type ExtractedEventData = {
   venue: string;
   advanceTicketPrice: string;
   doorTicketPrice: string;
+  otherTicketInfo: string;
   reservationLink: string;
   performerNames: string[];
 };
@@ -58,6 +60,7 @@ export const INITIAL_FORM_DATA: EventFormData = {
   venue: "",
   advanceTicketPrice: "",
   doorTicketPrice: "",
+  otherTicketInfo: "",
   reservationLink: "",
   performers: [
     { id: "performer-initial-1", name: "" },

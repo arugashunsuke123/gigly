@@ -33,6 +33,7 @@ type GenerateRequest = {
   venue: string;
   advanceTicketPrice: string;
   doorTicketPrice: string;
+  otherTicketInfo: string;
   reservationLink: string;
   performerNames: string[];
 };
@@ -58,6 +59,7 @@ function parseRequest(body: unknown): GenerateRequest | string {
     "venue",
     "advanceTicketPrice",
     "doorTicketPrice",
+    "otherTicketInfo",
   ] as const;
 
   for (const field of textFields) {
@@ -103,6 +105,7 @@ function parseRequest(body: unknown): GenerateRequest | string {
     venue: record.venue as string,
     advanceTicketPrice: record.advanceTicketPrice as string,
     doorTicketPrice: record.doorTicketPrice as string,
+    otherTicketInfo: record.otherTicketInfo as string,
     reservationLink: reservationLink.trim(),
     performerNames: performerNames.filter((name) => name.trim() !== ""),
   };
@@ -136,6 +139,9 @@ function buildFactsBlock(input: GenerateRequest): string {
     lines.push(
       `前売: ${input.advanceTicketPrice || "（記載なし）"} / 当日: ${input.doorTicketPrice || "（記載なし）"}`,
     );
+  }
+  if (input.otherTicketInfo !== "") {
+    lines.push(`その他の料金（表記のまま使うこと）: ${input.otherTicketInfo}`);
   }
   if (input.reservationLink !== "") {
     lines.push(`予約リンク: ${input.reservationLink}`);
