@@ -4,6 +4,11 @@ import { callGeminiJson, GeminiError } from "@/lib/gemini";
 import { fetchFormat } from "@/lib/formatRepository";
 import { PRESETS } from "@/lib/presets";
 import { compressPerformersForX, isOverXLimit } from "@/lib/xTextLimit";
+import {
+  consumeDailyUsage,
+  GENERATE_DAILY_LIMIT,
+  UsageLimitCheckError,
+} from "@/lib/usageLimit";
 import type { ApiResponse, GenerateResult, UserFormat } from "@/lib/types";
 
 const MAX_FIELD_LENGTH = 100;
@@ -247,6 +252,29 @@ export async function POST(request: Request) {
     return errorResponse(
       "告知文のフォーマットが未登録です。設定画面から登録してください。",
       400,
+    );
+  }
+
+  try {
+    const isWithinLimit = await consumeDailyUsage(
+      supabase,
+      "generate",
+      GENERATE_DAILY_LIMIT,
+    );
+    if (!isWithinLimit) {
+      return errorResponse(
+        `今日つくれる告知文の上限（${GENERATE_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
+        429,
+      );
+    }
+  } catch (error) {
+    console.error(
+      "[generate] usage check failed:",
+      error instanceof UsageLimitCheckError ? error.message : "unexpected error",
+    );
+    return errorResponse(
+      "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
+      500,
     );
   }
 

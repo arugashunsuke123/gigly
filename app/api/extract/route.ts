@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { callGeminiJson, GeminiError } from "@/lib/gemini";
 import type { ApiResponse, ExtractedEventData } from "@/lib/types";
+import {
+  consumeDailyUsage,
+  EXTRACT_DAILY_LIMIT,
+  UsageLimitCheckError,
+} from "@/lib/usageLimit";
 
 // 大型イベント（出演者が非常に多いフェス等）のラインナップも収まる余裕を持たせる
 const MAX_SOURCE_TEXT_LENGTH = 5000;
@@ -105,6 +110,29 @@ export async function POST(request: Request) {
     return errorResponse(
       `文面が長すぎます。${MAX_SOURCE_TEXT_LENGTH}文字以内にしてください。`,
       400,
+    );
+  }
+
+  try {
+    const isWithinLimit = await consumeDailyUsage(
+      supabase,
+      "extract",
+      EXTRACT_DAILY_LIMIT,
+    );
+    if (!isWithinLimit) {
+      return errorResponse(
+        `今日読み取れる回数の上限（${EXTRACT_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
+        429,
+      );
+    }
+  } catch (error) {
+    console.error(
+      "[extract] usage check failed:",
+      error instanceof UsageLimitCheckError ? error.message : "unexpected error",
+    );
+    return errorResponse(
+      "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
+      500,
     );
   }
 
