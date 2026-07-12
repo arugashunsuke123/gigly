@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import FormatSetup from "./FormatSetup";
@@ -63,6 +64,15 @@ export default function AppShell({ userEmail, initialFormat }: Props) {
       ) : (
         <GeneratorApp usualReservationLink={format?.reservationLink ?? ""} />
       )}
+
+      <p className="mt-10 border-t border-stone-200 pt-6 text-center">
+        <Link
+          href="/contact"
+          className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
+        >
+          ご要望・お問い合わせ
+        </Link>
+      </p>
     </main>
   );
 }
