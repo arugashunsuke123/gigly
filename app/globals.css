@@ -19,3 +19,23 @@ body {
     var(--font-geist-sans), "Hiragino Kaku Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
 }
+
+/* iPhone の Safari は日付・時間の入力欄を独自の見た目で描画する
+   （文字がセンター寄せになる・高さが潰れる・幅がいっぱいに広がらない）ため、
+   他のテキスト入力欄と見た目が揃うように標準の描画へ戻す */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  line-height: 1.5;
+  margin: 0;
+}

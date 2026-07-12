@@ -85,7 +85,7 @@ function SortablePerformerCard({
         value={performer.name}
         onChange={(event) => onNameChange(performer.id, event.target.value)}
         placeholder={NAME_EXAMPLES[index % NAME_EXAMPLES.length]}
-        className="min-h-[48px] w-full flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-700 focus:outline-none"
+        className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:border-orange-700 focus:outline-none"
       />
       {canRemove && (
         <button
