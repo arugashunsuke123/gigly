@@ -1,0 +1,174 @@
+import Link from "next/link";
+
+const STEPS = [
+  {
+    number: "1",
+    title: "貼り付ける",
+    description: "主催者からもらった日程や出演者の文面を、そのまま貼り付け。",
+  },
+  {
+    number: "2",
+    title: "確認する",
+    description: "日付・会場・出演者を自動で読み取り。目で見て直すだけ。",
+  },
+  {
+    number: "3",
+    title: "できあがり",
+    description: "X用とInstagram用の告知文が完成。コピーして投稿するだけ。",
+  },
+];
+
+const FEATURES = [
+  {
+    title: "自分の「型」で書ける",
+    description:
+      "いつもの告知文を登録しておけば、毎回その型に沿った文面ができあがります。プリセットから選ぶこともできます。",
+  },
+  {
+    title: "XとInstagramに出し分け",
+    description:
+      "短くまとめたX用と、読みやすく改行したInstagram用。それぞれに合わせた2種類を一度に作ります。",
+  },
+  {
+    title: "コピーしてすぐ投稿",
+    description:
+      "できあがった文面はボタンひとつでコピー。あとは貼り付けて投稿するだけです。",
+  },
+];
+
+function CtaButton({ label }: { label: string }) {
+  return (
+    <Link
+      href="/login"
+      className="flex min-h-[52px] w-full items-center justify-center rounded-xl bg-orange-700 px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-orange-800"
+    >
+      {label}
+    </Link>
+  );
+}
+
+function SamplePreview() {
+  return (
+    <div className="rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-sm">
+      <p className="text-xs font-semibold tracking-wide text-stone-400">
+        できあがりのイメージ（架空のイベントです）
+      </p>
+      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
+        {`【情報解禁】
+
+2026年9月20日(土)
+「ネオンナイト Vol.3」
+
+月あかりホール
+
+出演
+ザ・ミッドナイツ
+青い彗星
+パレード楽団
+
+OPEN/START 17:30/18:00
+前売 2,400 / 当日 2,900`}
+      </p>
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <main className="mx-auto w-full max-w-lg px-4 py-12">
+      <section className="text-center">
+        <p className="text-xs font-semibold tracking-[0.25em] text-orange-700">
+          LIVE INFO → SNS POST
+        </p>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-stone-900">
+          Gigly
+        </h1>
+        <p className="mt-2 text-base text-stone-600">ライブ告知文メーカー</p>
+
+        <h2 className="mt-8 text-2xl font-bold leading-snug text-stone-900">
+          文面を貼るだけで、
+          <br />
+          ライブ告知文ができあがる。
+        </h2>
+        <p className="mt-4 text-base leading-relaxed text-stone-600">
+          主催者からもらったメッセージを貼り付けると、X用とInstagram用の告知文をその場で作成。
+          毎回の書き分けは、もう手打ちしなくて大丈夫。
+        </p>
+
+        <div className="mt-8">
+          <CtaButton label="ログインしてはじめる" />
+          <p className="mt-3 text-sm text-stone-500">
+            無料で使えます（Googleアカウントですぐ始められます）
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <SamplePreview />
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-center text-xl font-bold text-stone-900">
+          使い方は3ステップ
+        </h2>
+        <ol className="mt-6 space-y-4">
+          {STEPS.map((step) => (
+            <li
+              key={step.number}
+              className="flex gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-700 text-base font-bold text-white">
+                {step.number}
+              </span>
+              <span>
+                <span className="block text-base font-bold text-stone-900">
+                  {step.title}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-stone-600">
+                  {step.description}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-center text-xl font-bold text-stone-900">
+          Giglyのいいところ
+        </h2>
+        <div className="mt-6 space-y-4">
+          {FEATURES.map((feature) => (
+            <div
+              key={feature.title}
+              className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+            >
+              <h3 className="text-base font-bold text-stone-900">
+                {feature.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                {feature.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14 rounded-2xl bg-stone-900 p-6 text-center">
+        <h2 className="text-lg font-bold text-white">解禁前の情報も、安心。</h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-300">
+          入力したイベント情報は告知文の生成にのみ使われ、保存されません。
+          情報解禁前の告知づくりにも使えます。
+        </p>
+      </section>
+
+      <section className="mt-10">
+        <CtaButton label="無料ではじめる" />
+      </section>
+
+      <footer className="mt-12 border-t border-stone-200 pt-6 text-center">
+        <p className="text-sm text-stone-400">Gigly — ライブ告知文メーカー</p>
+      </footer>
+    </main>
+  );
+}

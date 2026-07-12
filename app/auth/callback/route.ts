@@ -13,5 +13,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/?login_error=1`);
+  return NextResponse.redirect(`${origin}/login?login_error=1`);
 }

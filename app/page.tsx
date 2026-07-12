@@ -1,22 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchFormat } from "@/lib/formatRepository";
 import AppShell from "./components/AppShell";
-import LoginScreen from "./components/LoginScreen";
+import LandingPage from "./components/LandingPage";
 import type { UserFormat } from "@/lib/types";
 
-type Props = {
-  searchParams: Promise<{ login_error?: string }>;
-};
-
-export default async function Home({ searchParams }: Props) {
+export default async function Home() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    const params = await searchParams;
-    return <LoginScreen hasLoginError={params.login_error === "1"} />;
+    return <LandingPage />;
   }
 
   let initialFormat: UserFormat | null = null;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -249,6 +250,15 @@ export default function LoginScreen({ hasLoginError }: Props) {
 
       <p className="mt-6 text-center text-sm text-stone-500">
         入力したイベント情報は告知文の生成にのみ使われ、保存されません。
+      </p>
+
+      <p className="mt-4 text-center">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center text-sm font-semibold text-orange-700 underline underline-offset-4"
+        >
+          Giglyについて（紹介ページへ戻る）
+        </Link>
       </p>
     </main>
   );
