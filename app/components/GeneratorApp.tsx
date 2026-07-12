@@ -11,6 +11,8 @@ import {
   type GenerateResult,
 } from "@/lib/types";
 
+import { PERFORMERS_FALLBACK_TEXT } from "@/lib/xTextLimit";
+
 const PHASE_ORDER = ["paste", "confirm", "result"] as const;
 type Phase = (typeof PHASE_ORDER)[number];
 
@@ -82,7 +84,15 @@ function ErrorNote({ message }: { message: string }) {
 
 const COPY_FEEDBACK_DURATION_MS = 2000;
 
-function ResultCard({ title, body }: { title: string; body: string }) {
+function ResultCard({
+  title,
+  body,
+  note,
+}: {
+  title: string;
+  body: string;
+  note?: string;
+}) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
@@ -135,6 +145,9 @@ function ResultCard({ title, body }: { title: string; body: string }) {
       <p className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl bg-stone-50 px-4 py-3 text-base leading-relaxed text-stone-700">
         {body}
       </p>
+      {note !== undefined && (
+        <p className="mt-2 text-xs leading-relaxed text-stone-500">{note}</p>
+      )}
     </div>
   );
 }
@@ -344,7 +357,15 @@ export default function GeneratorApp({
         <section ref={resultSectionRef} className="mb-8 scroll-mt-4">
           <SectionTitle step={3}>できあがり</SectionTitle>
           <div className="flex flex-col gap-4">
-            <ResultCard title="X（旧Twitter）用" body={result.x} />
+            <ResultCard
+              title="X（旧Twitter）用"
+              body={result.x}
+              note={
+                result.x.includes(PERFORMERS_FALLBACK_TEXT)
+                  ? `出演者が多くXの文字数制限を超えたため、出演者の並びを「${PERFORMERS_FALLBACK_TEXT}」に置き換えました。`
+                  : `出演者が多くXの文字数制限（全角140字）を超える場合は、出演者の並びが自動で「${PERFORMERS_FALLBACK_TEXT}」に置き換わります。`
+              }
+            />
             <ResultCard title="Instagram用" body={result.instagram} />
           </div>
         </section>

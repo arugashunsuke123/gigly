@@ -7,7 +7,7 @@ const URL_PATTERN = /https?:\/\/\S+/g;
 // このコードポイント未満（ラテン文字など）は1、それ以外（日本語・絵文字など）は2として数える
 const SINGLE_WEIGHT_MAX_CODE_POINT = 0x1100;
 
-const PERFORMERS_FALLBACK_TEXT = "w/出演者多数（フライヤー参照）";
+export const PERFORMERS_FALLBACK_TEXT = "w/出演者多数（フライヤー参照）";
 // 名義の並びの中に挟まっていてよい文字（区切り記号・改行・「w/」などの飾り。これ以外が混ざる並びは置き換えない）
 const DECORATION_ONLY_PATTERN =
   /^[\s/、,，.．・･×✕&＆+＋~〜\-–—―·•*＊|｜(（)）「」『』【】[\]wW]*$/;
