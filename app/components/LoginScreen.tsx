@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import {
+  buildLineExternalBrowserUrl,
+  detectInAppBrowser,
+  IN_APP_BROWSER_LABELS,
+  type InAppBrowserKind,
+} from "@/lib/inAppBrowser";
 
 type Props = {
   hasLoginError: boolean;
@@ -52,6 +58,49 @@ function friendlyAuthError(message: string): string {
   return "うまくいきませんでした。もう一度お試しください。";
 }
 
+// サーバー描画時は null（バナーなし）、クライアントで判定結果に置き換わる
+const subscribeNoop = () => () => {};
+function useInAppBrowser(): InAppBrowserKind | null {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => detectInAppBrowser(navigator.userAgent),
+    () => null,
+  );
+}
+
+function InAppBrowserNotice({ kind }: { kind: InAppBrowserKind }) {
+  // このコンポーネントはクライアント判定後にしか描画されないので window に触れてよい
+  const lineUrl =
+    kind === "line" ? buildLineExternalBrowserUrl(window.location.href) : "";
+
+  return (
+    <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4">
+      <p className="text-sm font-bold text-amber-900">
+        {IN_APP_BROWSER_LABELS[kind]}のアプリ内ブラウザで開いています
+      </p>
+      <p className="mt-1.5 text-sm leading-relaxed text-amber-900">
+        この画面では Google
+        ログインが使えません（Googleの仕様です）。SafariやChromeで開き直すと、すべての機能が使えます。
+      </p>
+      {kind === "line" && lineUrl !== "" ? (
+        <a
+          href={lineUrl}
+          className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-amber-600 px-4 text-base font-bold text-white transition-colors hover:bg-amber-700"
+        >
+          Safari / Chrome で開き直す
+        </a>
+      ) : (
+        <p className="mt-2 text-sm leading-relaxed text-amber-800">
+          画面の右上か右下にあるメニュー（「…」や共有ボタン）から「ブラウザで開く」を選んでください。
+        </p>
+      )}
+      <p className="mt-2 text-sm leading-relaxed text-amber-800">
+        このまま使う場合は、メールアドレスでの登録・ログインをご利用ください。
+      </p>
+    </div>
+  );
+}
+
 export default function LoginScreen({ hasLoginError }: Props) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
@@ -62,6 +111,7 @@ export default function LoginScreen({ hasLoginError }: Props) {
     hasLoginError ? "ログインできませんでした。もう一度お試しください。" : "",
   );
   const [infoMessage, setInfoMessage] = useState("");
+  const inAppBrowser = useInAppBrowser();
 
   const switchMode = (nextMode: Mode) => {
     setMode(nextMode);
@@ -153,6 +203,8 @@ export default function LoginScreen({ hasLoginError }: Props) {
         <p className="mt-2 text-base text-stone-600">ライブ告知文メーカー</p>
       </div>
 
+      {inAppBrowser !== null && <InAppBrowserNotice kind={inAppBrowser} />}
+
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
         <div className="flex rounded-xl bg-stone-100 p-1">
           <button
@@ -232,20 +284,24 @@ export default function LoginScreen({ hasLoginError }: Props) {
           </p>
         )}
 
-        <div className="mt-6 flex items-center gap-3">
-          <span className="h-px flex-1 bg-stone-200" />
-          <span className="text-sm text-stone-400">または</span>
-          <span className="h-px flex-1 bg-stone-200" />
-        </div>
+        {inAppBrowser === null && (
+          <>
+            <div className="mt-6 flex items-center gap-3">
+              <span className="h-px flex-1 bg-stone-200" />
+              <span className="text-sm text-stone-400">または</span>
+              <span className="h-px flex-1 bg-stone-200" />
+            </div>
 
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-stone-300 bg-white px-4 text-base font-bold text-stone-800 transition-colors hover:bg-stone-50"
-        >
-          <GoogleLogo />
-          Googleでログイン
-        </button>
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-stone-300 bg-white px-4 text-base font-bold text-stone-800 transition-colors hover:bg-stone-50"
+            >
+              <GoogleLogo />
+              Googleでログイン
+            </button>
+          </>
+        )}
       </div>
 
       <p className="mt-6 text-center text-sm text-stone-500">
