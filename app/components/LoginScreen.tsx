@@ -308,12 +308,18 @@ export default function LoginScreen({ hasLoginError }: Props) {
         入力したイベント情報は告知文の生成にのみ使われ、保存されません。
       </p>
 
-      <p className="mt-4 text-center">
+      <p className="mt-4 flex items-center justify-center gap-4 text-center">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center text-sm font-semibold text-orange-700 underline underline-offset-4"
         >
-          Giglyについて（紹介ページへ戻る）
+          Giglyについて
+        </Link>
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4"
+        >
+          プライバシーポリシー
         </Link>
       </p>
     </main>

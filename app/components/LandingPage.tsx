@@ -186,12 +186,18 @@ export default function LandingPage() {
 
       <footer className="mt-12 border-t border-stone-200 pt-6 text-center">
         <p className="text-sm text-stone-400">Gigly — ライブ告知文メーカー</p>
-        <p className="mt-2">
+        <p className="mt-2 flex items-center justify-center gap-4">
           <Link
             href="/contact"
             className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
           >
             ご要望・お問い合わせ
+          </Link>
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
+          >
+            プライバシーポリシー
           </Link>
         </p>
       </footer>
