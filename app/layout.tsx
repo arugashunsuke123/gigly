@@ -12,10 +12,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://gigly-teal.vercel.app";
+const SITE_TITLE = "Gigly — ライブ告知文メーカー";
+const SITE_DESCRIPTION =
+  "文面を貼るだけで、X用・Instagram用のライブ告知文ができあがる。入力したイベント情報は保存されないので、解禁前の告知づくりにも安心。";
+
 export const metadata: Metadata = {
-  title: "Gigly — ライブ告知文メーカー",
-  description:
-    "イベントの文面を貼り付けるだけで、X用・Instagram用の告知文を自動生成",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Gigly",
+    locale: "ja_JP",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
