@@ -168,12 +168,12 @@ export default function EventForm({
           <span className={labelTextClassName}>
             その他の料金（学割など・任意）
           </span>
-          <input
-            type="text"
+          <textarea
             value={value.otherTicketInfo}
             onChange={(event) => setField("otherTicketInfo", event.target.value)}
             placeholder="例: 学生 ¥1,500 / U18 無料"
-            className={inputClassName}
+            rows={2}
+            className={`${inputClassName} resize-none leading-relaxed [field-sizing:content]`}
           />
         </label>
 
@@ -201,14 +201,19 @@ export default function EventForm({
               )}
             </div>
           )}
-          <input
-            type="url"
+          <textarea
             value={value.reservationLink}
             onChange={(event) =>
-              setField("reservationLink", event.target.value)
+              // URLに改行は入らないので、貼り付け時の混入だけ取り除く
+              setField(
+                "reservationLink",
+                event.target.value.replace(/[\r\n]/g, ""),
+              )
             }
             placeholder="例: https://ticket.example.com/your-page"
-            className={inputClassName}
+            rows={2}
+            inputMode="url"
+            className={`${inputClassName} resize-none break-all leading-relaxed [field-sizing:content]`}
           />
           <p className="mt-1.5 text-sm text-stone-500">
             空のままなら、告知文にリンクは入りません。

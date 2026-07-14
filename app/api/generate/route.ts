@@ -141,7 +141,13 @@ function buildFactsBlock(input: GenerateRequest): string {
     );
   }
   if (input.otherTicketInfo !== "") {
-    lines.push(`その他の料金（表記のまま使うこと）: ${input.otherTicketInfo}`);
+    // 入力欄は複数行だが、事実ブロックでは1行にまとめる
+    const flattened = input.otherTicketInfo
+      .split(/[\r\n]+/)
+      .map((line) => line.trim())
+      .filter((line) => line !== "")
+      .join(" / ");
+    lines.push(`その他の料金（表記のまま使うこと）: ${flattened}`);
   }
   if (input.reservationLink !== "") {
     lines.push(`予約リンク: ${input.reservationLink}`);
