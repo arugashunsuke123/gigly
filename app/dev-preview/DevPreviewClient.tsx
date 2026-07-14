@@ -3,6 +3,8 @@
 import { useState } from "react";
 import FormatSetup from "../components/FormatSetup";
 import GeneratorApp from "../components/GeneratorApp";
+import AdCard from "../components/AdCard";
+import { RESULT_SCREEN_AD } from "@/lib/ads";
 
 type Screen = "generator" | "format";
 
@@ -30,7 +32,16 @@ export default function DevPreviewClient() {
       </div>
 
       {screen === "generator" ? (
-        <GeneratorApp usualReservationLink="https://ticket.example.com/very-long-reservation-page-url-for-layout-check" />
+        <>
+          <GeneratorApp usualReservationLink="https://ticket.example.com/very-long-reservation-page-url-for-layout-check" />
+          {/* 結果画面に出る広告カードのレイアウト確認用 */}
+          <div className="mt-8 border-t border-dashed border-amber-400 pt-4">
+            <p className="mb-2 text-xs font-bold text-amber-700">
+              広告カードプレビュー（結果画面の一番下に表示される）
+            </p>
+            <AdCard ad={RESULT_SCREEN_AD} />
+          </div>
+        </>
       ) : (
         <FormatSetup
           initialFormat={null}
