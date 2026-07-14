@@ -38,6 +38,9 @@ export default function FormatSetup({
   const [reservationLink, setReservationLink] = useState(
     initialFormat?.reservationLink ?? "",
   );
+  const [xLimitEnabled, setXLimitEnabled] = useState(
+    initialFormat?.xLimitEnabled ?? true,
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -78,6 +81,7 @@ export default function FormatSetup({
               xExample: xExample.trim(),
               instagramExample: instagramExample.trim(),
               reservationLink: reservationLink.trim(),
+              xLimitEnabled,
             }
           : {
               styleType: "preset",
@@ -85,6 +89,7 @@ export default function FormatSetup({
               xExample: "",
               instagramExample: "",
               reservationLink: reservationLink.trim(),
+              xLimitEnabled,
             };
 
       await saveFormat(supabase, user.id, format);
@@ -229,6 +234,26 @@ export default function FormatSetup({
         <p className="mt-2 text-sm leading-relaxed text-stone-500">
           毎回使っている予約フォームやチケットページのURL。登録しておくと、告知文をつくるときにワンタップで入れられます。
         </p>
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
+        <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={xLimitEnabled}
+            onChange={(event) => setXLimitEnabled(event.target.checked)}
+            className="mt-0.5 h-6 w-6 shrink-0 accent-orange-700"
+          />
+          <span>
+            <span className="block text-sm font-semibold text-stone-700">
+              X用は文字数制限（全角140字）に収める
+            </span>
+            <span className="mt-1 block text-sm leading-relaxed text-stone-500">
+              制限を超えるときは、出演者の並びを「w/出演者多数（フライヤー参照）」に自動で置き換えます。長文投稿できるアカウント（X
+              Premiumなど）の方はチェックを外してください。
+            </span>
+          </span>
+        </label>
       </div>
 
       {errorMessage !== "" && (

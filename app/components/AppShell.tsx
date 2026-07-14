@@ -62,7 +62,10 @@ export default function AppShell({ userEmail, initialFormat }: Props) {
           }
         />
       ) : (
-        <GeneratorApp usualReservationLink={format?.reservationLink ?? ""} />
+        <GeneratorApp
+          usualReservationLink={format?.reservationLink ?? ""}
+          isXLimitEnabled={format?.xLimitEnabled ?? true}
+        />
       )}
 
       <p className="mt-10 border-t border-stone-200 pt-6 text-center">

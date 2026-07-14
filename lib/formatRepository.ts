@@ -8,6 +8,7 @@ type FormatRow = {
   x_example: string | null;
   instagram_example: string | null;
   reservation_link: string | null;
+  x_limit_enabled: boolean | null;
 };
 
 // 廃止済みのプリセットキーがDBに残っていた場合は「シンプル」として扱う
@@ -25,6 +26,7 @@ function rowToFormat(row: FormatRow): UserFormat {
     xExample: row.x_example ?? "",
     instagramExample: row.instagram_example ?? "",
     reservationLink: row.reservation_link ?? "",
+    xLimitEnabled: row.x_limit_enabled ?? true,
   };
 }
 
@@ -35,7 +37,7 @@ export async function fetchFormat(
   const { data, error } = await supabase
     .from("formats")
     .select(
-      "style_type, preset_key, x_example, instagram_example, reservation_link",
+      "style_type, preset_key, x_example, instagram_example, reservation_link, x_limit_enabled",
     )
     .eq("user_id", userId)
     .maybeSingle();
@@ -58,6 +60,7 @@ export async function saveFormat(
     x_example: format.xExample,
     instagram_example: format.instagramExample,
     reservation_link: format.reservationLink,
+    x_limit_enabled: format.xLimitEnabled,
     updated_at: new Date().toISOString(),
   });
 

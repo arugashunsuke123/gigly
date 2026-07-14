@@ -26,6 +26,8 @@ export type UserFormat = {
   xExample: string;
   instagramExample: string;
   reservationLink: string;
+  /** X用の文字数制限（超過時の出演者自動短縮）を適用するか。Premium等で長文投稿できる人はオフにできる */
+  xLimitEnabled: boolean;
 };
 
 export type ExtractedEventData = {

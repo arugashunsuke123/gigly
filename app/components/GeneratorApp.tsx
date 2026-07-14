@@ -169,8 +169,10 @@ async function postJson<T>(url: string, payload: unknown): Promise<T> {
 
 export default function GeneratorApp({
   usualReservationLink,
+  isXLimitEnabled = true,
 }: {
   usualReservationLink: string;
+  isXLimitEnabled?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceText, setSourceText] = useState("");
@@ -365,9 +367,11 @@ export default function GeneratorApp({
               title="X（旧Twitter）用"
               body={result.x}
               note={
-                result.x.includes(PERFORMERS_FALLBACK_TEXT)
-                  ? `出演者が多くXの文字数制限を超えたため、出演者の並びを「${PERFORMERS_FALLBACK_TEXT}」に置き換えました。`
-                  : `出演者が多くXの文字数制限（全角140字）を超える場合は、出演者の並びが自動で「${PERFORMERS_FALLBACK_TEXT}」に置き換わります。`
+                !isXLimitEnabled
+                  ? undefined
+                  : result.x.includes(PERFORMERS_FALLBACK_TEXT)
+                    ? `出演者が多くXの文字数制限を超えたため、出演者の並びを「${PERFORMERS_FALLBACK_TEXT}」に置き換えました。`
+                    : `出演者が多くXの文字数制限（全角140字）を超える場合は、出演者の並びが自動で「${PERFORMERS_FALLBACK_TEXT}」に置き換わります。`
               }
             />
             <ResultCard title="Instagram用" body={result.instagram} />

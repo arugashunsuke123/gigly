@@ -307,10 +307,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Xの文字数制限を超えるときだけ、出演者一覧を「その他出演者多数」に畳む
-    const x = isOverXLimit(result.x)
-      ? compressPerformersForX(result.x, parsed.performerNames)
-      : result.x;
+    // 設定がONで、かつXの文字数制限を超えるときだけ、出演者一覧を自動で畳む
+    const x =
+      format.xLimitEnabled && isOverXLimit(result.x)
+        ? compressPerformersForX(result.x, parsed.performerNames)
+        : result.x;
 
     return NextResponse.json<ApiResponse<GenerateResult>>({
       success: true,
