@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findGuide, GUIDES } from "@/lib/guides";
+import GuideFigureView from "../../components/GuideFigure";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -59,6 +60,9 @@ export default async function GuideArticlePage({ params }: Props) {
                 {paragraph}
               </p>
             ))}
+            {section.figure !== undefined && (
+              <GuideFigureView figure={section.figure} />
+            )}
           </section>
         ))}
       </article>
