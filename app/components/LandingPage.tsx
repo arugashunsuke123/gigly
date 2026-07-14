@@ -20,11 +20,6 @@ const STEPS = [
 
 const FEATURES = [
   {
-    title: "自分の「型」で書ける",
-    description:
-      "いつもの告知文を登録しておけば、毎回その型に沿った文面ができあがります。プリセットから選ぶこともできます。",
-  },
-  {
     title: "XとInstagramに出し分け",
     description:
       "短くまとめたX用と、読みやすく改行したInstagram用。それぞれに合わせた2種類を一度に作ります。",
@@ -157,6 +152,35 @@ export default function LandingPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="mt-14 rounded-2xl border-2 border-orange-700 bg-white p-6">
+        <p className="text-center text-xs font-semibold tracking-[0.25em] text-orange-700">
+          YOUR FORMAT
+        </p>
+        <h2 className="mt-2 text-center text-xl font-bold leading-snug text-stone-900">
+          あなたの「いつもの告知」、
+          <br />
+          そのまま出てきます
+        </h2>
+        <p className="mt-4 text-sm leading-relaxed text-stone-600">
+          過去に投稿した告知文を貼り付けて「自分の型」として登録すると、以降はずっとその型に沿って生成されます。書き出しの一言、改行の癖、項目の並び
+          — 毎回のこだわりはそのままに、作る手間だけがなくなります。
+        </p>
+        <div className="mt-5 flex flex-col items-center gap-1.5">
+          <div className="w-full rounded-xl bg-stone-100 px-4 py-3 text-center text-sm font-semibold text-stone-700">
+            いつもの告知文を貼り付けて登録
+          </div>
+          <span aria-hidden="true" className="text-lg font-bold text-orange-700">
+            ↓
+          </span>
+          <div className="w-full rounded-xl bg-orange-50 px-4 py-3 text-center text-sm font-bold text-orange-900">
+            次からは、いつもの型で自動生成
+          </div>
+        </div>
+        <p className="mt-4 text-center text-xs text-stone-500">
+          型づくりが面倒な方は、プリセット（シンプル／ポップ）から選ぶだけでもOK。あとから何度でも変更できます。
+        </p>
       </section>
 
       <section className="mt-14">
