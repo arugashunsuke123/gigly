@@ -199,6 +199,14 @@ export default function LandingPage() {
           >
             プライバシーポリシー
           </Link>
+          <a
+            href="https://x.com/Gigly_jp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
+          >
+            X: @Gigly_jp
+          </a>
         </p>
       </footer>
     </main>
