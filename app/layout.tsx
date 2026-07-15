@@ -40,6 +40,16 @@ export const metadata: Metadata = {
   },
 };
 
+// Google検索の「サイト名」に「Vercel」ではなく「Gigly」を表示させるための構造化データ
+// https://developers.google.com/search/docs/appearance/site-names
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Gigly",
+  alternateName: "ライブ告知文メーカー Gigly",
+  url: SITE_URL,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,6 +61,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
+        />
         {children}
         <Analytics />
       </body>
