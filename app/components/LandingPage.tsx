@@ -237,6 +237,14 @@ export default function LandingPage() {
           >
             X: @Gigly_jp
           </a>
+          <a
+            href="https://www.instagram.com/gigly_jp/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
+          >
+            Instagram: @gigly_jp
+          </a>
         </p>
       </footer>
     </main>
