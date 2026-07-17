@@ -49,20 +49,20 @@ function SamplePreview() {
         できあがりのイメージ（架空のイベントです）
       </p>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
-        {`【情報解禁】
+        {`【🔥情報解禁🔥】
 
-2026年9月20日(土)
+🗓️2026年9月20日(土)
 「ネオンナイト Vol.3」
 
-月あかりホール
+📍月あかりホール
 
-出演
+👥出演
 ザ・ミッドナイツ
 青い彗星
 パレード楽団
 
-OPEN/START 17:30/18:00
-前売 2,400 / 当日 2,900`}
+⏰OPEN/START 17:30/18:00
+🎫前売 2,400 / 当日 2,900`}
       </p>
     </div>
   );
