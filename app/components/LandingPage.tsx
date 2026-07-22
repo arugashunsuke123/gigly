@@ -81,12 +81,12 @@ export default function LandingPage() {
         <p className="mt-2 text-base text-stone-600">ライブ告知文メーカー</p>
 
         <h2 className="mt-8 text-2xl font-bold leading-snug text-stone-900">
-          文面を貼るだけで、
+          文面や画像を貼るだけで、
           <br />
           ライブ告知文ができあがる。
         </h2>
         <p className="mt-4 text-base leading-relaxed text-stone-600">
-          主催者からもらったメッセージを貼り付けると、X用とInstagram用の告知文をその場で作成。
+          主催者からもらったメッセージや画像・PDFを読み込ませると、X用とInstagram用の告知文をその場で作成。
           毎回の書き分けは、もう手打ちしなくて大丈夫。
         </p>
 

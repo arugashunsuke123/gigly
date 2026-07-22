@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 const SITE_URL = "https://www.gigly-band.com";
 const SITE_TITLE = "Gigly — ライブ告知文メーカー";
 const SITE_DESCRIPTION =
-  "文面を貼るだけで、X用・Instagram用のライブ告知文ができあがる。入力したイベント情報は保存されないので、解禁前の告知づくりにも安心。";
+  "文面や画像・PDFを貼るだけで、X用・Instagram用のライブ告知文ができあがる。入力したイベント情報は保存されないので、解禁前の告知づくりにも安心。";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

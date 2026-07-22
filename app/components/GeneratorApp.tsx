@@ -371,7 +371,7 @@ export default function GeneratorApp({
         </h1>
         <p className="mt-1 text-base text-stone-600">ライブ告知文メーカー</p>
         <p className="mt-3 text-base leading-relaxed text-stone-600">
-          文面を貼り付けるだけで、X用・Instagram用の告知文がすぐできます。
+          文面や画像・PDFから、X用・Instagram用の告知文がすぐできます。
         </p>
         <p className="mt-3 inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600">
           入力した情報は保存されません
@@ -381,7 +381,7 @@ export default function GeneratorApp({
       <PhaseStepper currentIndex={phaseIndex} />
 
       <section className="mb-8">
-        <SectionTitle step={1}>文面を貼り付ける</SectionTitle>
+        <SectionTitle step={1}>文面や画像を貼り付ける</SectionTitle>
         <SourceModeTabs mode={sourceMode} onChange={setSourceMode} />
         {sourceMode === "text" ? (
           <SourceTextInput

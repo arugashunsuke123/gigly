@@ -72,7 +72,7 @@ export default async function GuideArticlePage({ params }: Props) {
           告知文づくり、Giglyに任せてみませんか
         </p>
         <p className="mt-2 text-sm leading-relaxed text-stone-300">
-          文面を貼るだけで、X用・Instagram用の告知文ができあがります。無料です。
+          文面や画像・PDFから、X用・Instagram用の告知文ができあがります。無料です。
         </p>
         <Link
           href="/"

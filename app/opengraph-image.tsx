@@ -2,11 +2,11 @@ import { ImageResponse } from "next/og";
 import { loadNotoSansJP } from "@/lib/ogFont";
 
 // SNSでリンクを共有したときに出るプレビュー画像（OGP・1200x630）
-export const alt = "Gigly — 文面を貼るだけで、ライブ告知文ができあがる";
+export const alt = "Gigly — 文面や画像を貼るだけで、ライブ告知文ができあがる";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const HEADLINE = "文面を貼るだけで、";
+const HEADLINE = "文面や画像を貼るだけで、";
 const HEADLINE2 = "ライブ告知文ができあがる。";
 const SUBTITLE = "ライブ告知文メーカー";
 const FOOTER = "入力したイベント情報は保存されません";
