@@ -120,7 +120,7 @@ export default function FileSourceInput({ onExtract, isExtracting }: Props) {
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
       <label className="block">
         <span className="text-base font-bold text-stone-900">
-          企画概要書などの画像・PDFを選んでください
+          企画概要書などの画像・PDFを選択してください
         </span>
         <span className="mt-1 block text-sm text-stone-500">
           ※フライヤー画像は情報が省略されがちなため、あまりおすすめしません。文章の貼り付けや企画概要書（PDF）の方が確実に読み取れます。
