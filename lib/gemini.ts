@@ -13,9 +13,15 @@ export class GeminiError extends Error {
   }
 }
 
+type GeminiImageInput = {
+  mimeType: string;
+  data: string;
+};
+
 type GeminiJsonParams = {
   systemInstruction: string;
   userText: string;
+  image?: GeminiImageInput;
   responseSchema: Record<string, unknown>;
   maxOutputTokens: number;
   temperature?: number;
@@ -31,9 +37,27 @@ function stripCodeFence(text: string): string {
  * Gemini に JSON 出力を依頼し、パース済みオブジェクトを返す。
  * 入力内容（イベント情報）は絶対にログへ出さないこと。
  */
+function buildUserParts(
+  userText: string,
+  image?: GeminiImageInput,
+): Array<Record<string, unknown>> {
+  const parts: Array<Record<string, unknown>> = [];
+  if (image) {
+    parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
+  }
+  if (userText.trim() !== "") {
+    parts.push({ text: userText });
+  }
+  if (parts.length === 0) {
+    throw new GeminiError("送信する文面または画像がありません");
+  }
+  return parts;
+}
+
 export async function callGeminiJson({
   systemInstruction,
   userText,
+  image,
   responseSchema,
   maxOutputTokens,
   temperature = 0.2,
@@ -52,7 +76,7 @@ export async function callGeminiJson({
     },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: [{ role: "user", parts: [{ text: userText }] }],
+      contents: [{ role: "user", parts: buildUserParts(userText, image) }],
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema,

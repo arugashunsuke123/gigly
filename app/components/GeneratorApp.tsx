@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import EventForm from "./EventForm";
 import SourceTextInput from "./SourceTextInput";
+import ImageSourceInput from "./ImageSourceInput";
 import {
   INITIAL_FORM_DATA,
   type ApiResponse,
@@ -17,6 +18,14 @@ import AdCard from "./AdCard";
 
 const PHASE_ORDER = ["paste", "confirm", "result"] as const;
 type Phase = (typeof PHASE_ORDER)[number];
+
+const SOURCE_MODE_ORDER = ["text", "image"] as const;
+type SourceMode = (typeof SOURCE_MODE_ORDER)[number];
+
+const SOURCE_MODE_LABELS: Record<SourceMode, string> = {
+  text: "文章を貼り付け",
+  image: "画像を選ぶ",
+};
 
 const PHASE_LABELS: Record<Phase, string> = {
   paste: "貼り付け",
@@ -72,6 +81,33 @@ function SectionTitle({ step, children }: { step: number; children: string }) {
         STEP {step}
       </p>
       <h2 className="mt-1 text-xl font-bold text-stone-900">{children}</h2>
+    </div>
+  );
+}
+
+function SourceModeTabs({
+  mode,
+  onChange,
+}: {
+  mode: SourceMode;
+  onChange: (mode: SourceMode) => void;
+}) {
+  return (
+    <div className="mb-3 flex gap-2">
+      {SOURCE_MODE_ORDER.map((option) => (
+        <button
+          key={option}
+          type="button"
+          onClick={() => onChange(option)}
+          className={`min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+            mode === option
+              ? "border-orange-700 bg-orange-700 text-white"
+              : "border-stone-300 bg-white text-stone-600 hover:bg-stone-50"
+          }`}
+        >
+          {SOURCE_MODE_LABELS[option]}
+        </button>
+      ))}
     </div>
   );
 }
@@ -175,7 +211,9 @@ export default function GeneratorApp({
   isXLimitEnabled?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>("paste");
+  const [sourceMode, setSourceMode] = useState<SourceMode>("text");
   const [sourceText, setSourceText] = useState("");
+  const [extractedImagePreview, setExtractedImagePreview] = useState("");
   const [formData, setFormData] = useState<EventFormData>(() => ({
     ...INITIAL_FORM_DATA,
     reservationLink: usualReservationLink,
@@ -200,36 +238,63 @@ export default function GeneratorApp({
     }
   }, [phase]);
 
+  const applyExtracted = (extracted: ExtractedEventData) => {
+    setExtractedReservationLink(extracted.reservationLink);
+    setFormData({
+      eventName: extracted.eventName,
+      date: extracted.date,
+      openTime: extracted.openTime,
+      startTime: extracted.startTime,
+      venue: extracted.venue,
+      advanceTicketPrice: extracted.advanceTicketPrice,
+      doorTicketPrice: extracted.doorTicketPrice,
+      otherTicketInfo: extracted.otherTicketInfo,
+      reservationLink:
+        extracted.reservationLink !== ""
+          ? extracted.reservationLink
+          : usualReservationLink,
+      performers:
+        extracted.performerNames.length > 0
+          ? extracted.performerNames.map((name, index) => ({
+              id: `performer-extracted-${index + 1}`,
+              name,
+            }))
+          : INITIAL_FORM_DATA.performers,
+    });
+    setPhase("confirm");
+  };
+
   const handleExtract = async () => {
     setIsExtracting(true);
     setExtractError("");
+    setExtractedImagePreview("");
     try {
       const extracted = await postJson<ExtractedEventData>("/api/extract", {
         sourceText,
       });
-      setExtractedReservationLink(extracted.reservationLink);
-      setFormData({
-        eventName: extracted.eventName,
-        date: extracted.date,
-        openTime: extracted.openTime,
-        startTime: extracted.startTime,
-        venue: extracted.venue,
-        advanceTicketPrice: extracted.advanceTicketPrice,
-        doorTicketPrice: extracted.doorTicketPrice,
-        otherTicketInfo: extracted.otherTicketInfo,
-        reservationLink:
-          extracted.reservationLink !== ""
-            ? extracted.reservationLink
-            : usualReservationLink,
-        performers:
-          extracted.performerNames.length > 0
-            ? extracted.performerNames.map((name, index) => ({
-                id: `performer-extracted-${index + 1}`,
-                name,
-              }))
-            : INITIAL_FORM_DATA.performers,
+      applyExtracted(extracted);
+    } catch (error) {
+      setExtractError(
+        error instanceof Error ? error.message : NETWORK_ERROR_MESSAGE,
+      );
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleExtractImage = async (image: {
+    mimeType: string;
+    data: string;
+  }) => {
+    setIsExtracting(true);
+    setExtractError("");
+    setSourceText("");
+    try {
+      const extracted = await postJson<ExtractedEventData>("/api/extract", {
+        image,
       });
-      setPhase("confirm");
+      setExtractedImagePreview(`data:${image.mimeType};base64,${image.data}`);
+      applyExtracted(extracted);
     } catch (error) {
       setExtractError(
         error instanceof Error ? error.message : NETWORK_ERROR_MESSAGE,
@@ -310,12 +375,20 @@ export default function GeneratorApp({
 
       <section className="mb-8">
         <SectionTitle step={1}>文面を貼り付ける</SectionTitle>
-        <SourceTextInput
-          value={sourceText}
-          onChange={setSourceText}
-          onExtract={handleExtract}
-          isExtracting={isExtracting}
-        />
+        <SourceModeTabs mode={sourceMode} onChange={setSourceMode} />
+        {sourceMode === "text" ? (
+          <SourceTextInput
+            value={sourceText}
+            onChange={setSourceText}
+            onExtract={handleExtract}
+            isExtracting={isExtracting}
+          />
+        ) : (
+          <ImageSourceInput
+            onExtract={handleExtractImage}
+            isExtracting={isExtracting}
+          />
+        )}
         {extractError !== "" && <ErrorNote message={extractError} />}
         {phase === "paste" && (
           <button
@@ -345,6 +418,24 @@ export default function GeneratorApp({
               <p className="whitespace-pre-wrap [overflow-wrap:anywhere] border-t border-stone-200 px-4 py-3 text-base leading-relaxed text-stone-700">
                 {sourceText}
               </p>
+            </details>
+          )}
+          {extractedImagePreview !== "" && (
+            <details className="group mb-3 rounded-xl border border-stone-200 bg-white">
+              <summary className="cursor-pointer list-none px-4 py-3 text-base font-medium text-orange-800">
+                <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+                  ▸
+                </span>
+                アップロードした画像をもう一度見る
+              </summary>
+              <div className="border-t border-stone-200 px-4 py-3">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 端末内のデータURLプレビューのため next/image は不要 */}
+                <img
+                  src={extractedImagePreview}
+                  alt="アップロードした画像"
+                  className="max-h-64 w-full rounded-xl object-contain"
+                />
+              </div>
             </details>
           )}
           <EventForm
