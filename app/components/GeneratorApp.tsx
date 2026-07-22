@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import EventForm from "./EventForm";
 import SourceTextInput from "./SourceTextInput";
-import ImageSourceInput from "./ImageSourceInput";
+import FileSourceInput from "./FileSourceInput";
 import {
   INITIAL_FORM_DATA,
   type ApiResponse,
@@ -24,7 +24,7 @@ type SourceMode = (typeof SOURCE_MODE_ORDER)[number];
 
 const SOURCE_MODE_LABELS: Record<SourceMode, string> = {
   text: "文章を貼り付け",
-  image: "画像を選ぶ",
+  image: "画像・PDFを選ぶ",
 };
 
 const PHASE_LABELS: Record<Phase, string> = {
@@ -213,7 +213,9 @@ export default function GeneratorApp({
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceMode, setSourceMode] = useState<SourceMode>("text");
   const [sourceText, setSourceText] = useState("");
-  const [extractedImagePreview, setExtractedImagePreview] = useState("");
+  const [extractedFilePreview, setExtractedFilePreview] = useState<
+    { kind: "image"; url: string } | { kind: "pdf"; fileName: string } | null
+  >(null);
   const [formData, setFormData] = useState<EventFormData>(() => ({
     ...INITIAL_FORM_DATA,
     reservationLink: usualReservationLink,
@@ -267,7 +269,7 @@ export default function GeneratorApp({
   const handleExtract = async () => {
     setIsExtracting(true);
     setExtractError("");
-    setExtractedImagePreview("");
+    setExtractedFilePreview(null);
     try {
       const extracted = await postJson<ExtractedEventData>("/api/extract", {
         sourceText,
@@ -282,18 +284,23 @@ export default function GeneratorApp({
     }
   };
 
-  const handleExtractImage = async (image: {
+  const handleExtractFile = async (file: {
     mimeType: string;
     data: string;
+    fileName?: string;
   }) => {
     setIsExtracting(true);
     setExtractError("");
     setSourceText("");
     try {
       const extracted = await postJson<ExtractedEventData>("/api/extract", {
-        image,
+        file: { mimeType: file.mimeType, data: file.data },
       });
-      setExtractedImagePreview(`data:${image.mimeType};base64,${image.data}`);
+      setExtractedFilePreview(
+        file.mimeType === "application/pdf"
+          ? { kind: "pdf", fileName: file.fileName ?? "" }
+          : { kind: "image", url: `data:${file.mimeType};base64,${file.data}` },
+      );
       applyExtracted(extracted);
     } catch (error) {
       setExtractError(
@@ -384,8 +391,8 @@ export default function GeneratorApp({
             isExtracting={isExtracting}
           />
         ) : (
-          <ImageSourceInput
-            onExtract={handleExtractImage}
+          <FileSourceInput
+            onExtract={handleExtractFile}
             isExtracting={isExtracting}
           />
         )}
@@ -420,21 +427,27 @@ export default function GeneratorApp({
               </p>
             </details>
           )}
-          {extractedImagePreview !== "" && (
+          {extractedFilePreview !== null && (
             <details className="group mb-3 rounded-xl border border-stone-200 bg-white">
               <summary className="cursor-pointer list-none px-4 py-3 text-base font-medium text-orange-800">
                 <span className="mr-1 inline-block transition-transform group-open:rotate-90">
                   ▸
                 </span>
-                アップロードした画像をもう一度見る
+                アップロードしたファイルをもう一度見る
               </summary>
               <div className="border-t border-stone-200 px-4 py-3">
-                {/* eslint-disable-next-line @next/next/no-img-element -- 端末内のデータURLプレビューのため next/image は不要 */}
-                <img
-                  src={extractedImagePreview}
-                  alt="アップロードした画像"
-                  className="max-h-64 w-full rounded-xl object-contain"
-                />
+                {extractedFilePreview.kind === "image" ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- 端末内のデータURLプレビューのため next/image は不要
+                  <img
+                    src={extractedFilePreview.url}
+                    alt="アップロードした画像"
+                    className="max-h-64 w-full rounded-xl object-contain"
+                  />
+                ) : (
+                  <p className="text-base text-stone-700">
+                    選択したファイル: {extractedFilePreview.fileName}
+                  </p>
+                )}
               </div>
             </details>
           )}

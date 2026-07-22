@@ -12,16 +12,17 @@ import {
 const MAX_SOURCE_TEXT_LENGTH = 5000;
 const EXTRACT_MAX_OUTPUT_TOKENS = 2048;
 
-const ALLOWED_IMAGE_MIME_TYPES = [
+const ALLOWED_FILE_MIME_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
   "image/heic",
   "image/heif",
+  "application/pdf",
 ];
-// クライアント側でリサイズ済みの前提。Vercelのリクエストボディ上限(約4.5MB)に
-// base64のオーバーヘッド込みで収まる余裕を持たせた目安値。
-const MAX_IMAGE_BASE64_LENGTH = 6_000_000;
+// 画像はクライアント側でリサイズ済み・PDFは未加工の前提。Vercelのリクエストボディ上限
+// (約4.5MB)にbase64のオーバーヘッド込みで収まる余裕を持たせた目安値。
+const MAX_FILE_BASE64_LENGTH = 6_000_000;
 
 const EXTRACT_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -55,7 +56,7 @@ function buildSystemInstruction(): string {
   const today = new Date().toISOString().slice(0, 10);
   return [
     "あなたは音楽イベントの告知情報を読み取るアシスタントです。",
-    "渡された文面または画像（フライヤー等）から以下の項目を読み取り、JSONで返してください。",
+    "渡された文面・画像・PDF（フライヤーや企画概要書等）から以下の項目を読み取り、JSONで返してください。",
     "",
     "ルール:",
     "- 文面に書かれている情報だけを使う。推測や捏造は禁止。",
@@ -117,40 +118,40 @@ export async function POST(request: Request) {
     return errorResponse("リクエストの形式が正しくありません。", 400);
   }
 
-  const { sourceText: rawSourceText, image: rawImage } = body as {
+  const { sourceText: rawSourceText, file: rawFile } = body as {
     sourceText?: unknown;
-    image?: { mimeType?: unknown; data?: unknown };
+    file?: { mimeType?: unknown; data?: unknown };
   };
 
   const hasSourceText =
     typeof rawSourceText === "string" && rawSourceText.trim() !== "";
-  const hasImage =
-    typeof rawImage === "object" &&
-    rawImage !== null &&
-    typeof rawImage.mimeType === "string" &&
-    typeof rawImage.data === "string" &&
-    rawImage.data.trim() !== "";
+  const hasFile =
+    typeof rawFile === "object" &&
+    rawFile !== null &&
+    typeof rawFile.mimeType === "string" &&
+    typeof rawFile.data === "string" &&
+    rawFile.data.trim() !== "";
 
-  if (!hasSourceText && !hasImage) {
-    return errorResponse("文面を貼り付けるか、画像を選んでください。", 400);
+  if (!hasSourceText && !hasFile) {
+    return errorResponse("文面を貼り付けるか、画像かPDFを選んでください。", 400);
   }
 
   let sourceText = "";
-  let image: { mimeType: string; data: string } | undefined;
+  let file: { mimeType: string; data: string } | undefined;
 
-  if (hasImage) {
-    const mimeType = rawImage!.mimeType as string;
-    const data = rawImage!.data as string;
-    if (!ALLOWED_IMAGE_MIME_TYPES.includes(mimeType)) {
-      return errorResponse("対応していない画像形式です。", 400);
+  if (hasFile) {
+    const mimeType = rawFile!.mimeType as string;
+    const data = rawFile!.data as string;
+    if (!ALLOWED_FILE_MIME_TYPES.includes(mimeType)) {
+      return errorResponse("対応していないファイル形式です。", 400);
     }
-    if (data.length > MAX_IMAGE_BASE64_LENGTH) {
+    if (data.length > MAX_FILE_BASE64_LENGTH) {
       return errorResponse(
-        "画像サイズが大きすぎます。もう一度お試しください。",
+        "ファイルサイズが大きすぎます。もう一度お試しください。",
         400,
       );
     }
-    image = { mimeType, data };
+    file = { mimeType, data };
   } else {
     sourceText = rawSourceText as string;
     if (sourceText.length > MAX_SOURCE_TEXT_LENGTH) {
@@ -188,7 +189,7 @@ export async function POST(request: Request) {
     const raw = await callGeminiJson({
       systemInstruction: buildSystemInstruction(),
       userText: sourceText,
-      image,
+      file,
       responseSchema: EXTRACT_RESPONSE_SCHEMA,
       maxOutputTokens: EXTRACT_MAX_OUTPUT_TOKENS,
     });

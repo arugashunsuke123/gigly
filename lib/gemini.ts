@@ -13,7 +13,7 @@ export class GeminiError extends Error {
   }
 }
 
-type GeminiImageInput = {
+type GeminiFileInput = {
   mimeType: string;
   data: string;
 };
@@ -21,7 +21,7 @@ type GeminiImageInput = {
 type GeminiJsonParams = {
   systemInstruction: string;
   userText: string;
-  image?: GeminiImageInput;
+  file?: GeminiFileInput;
   responseSchema: Record<string, unknown>;
   maxOutputTokens: number;
   temperature?: number;
@@ -39,17 +39,17 @@ function stripCodeFence(text: string): string {
  */
 function buildUserParts(
   userText: string,
-  image?: GeminiImageInput,
+  file?: GeminiFileInput,
 ): Array<Record<string, unknown>> {
   const parts: Array<Record<string, unknown>> = [];
-  if (image) {
-    parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
+  if (file) {
+    parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
   }
   if (userText.trim() !== "") {
     parts.push({ text: userText });
   }
   if (parts.length === 0) {
-    throw new GeminiError("送信する文面または画像がありません");
+    throw new GeminiError("送信する文面または画像・PDFがありません");
   }
   return parts;
 }
@@ -57,7 +57,7 @@ function buildUserParts(
 export async function callGeminiJson({
   systemInstruction,
   userText,
-  image,
+  file,
   responseSchema,
   maxOutputTokens,
   temperature = 0.2,
@@ -76,7 +76,7 @@ export async function callGeminiJson({
     },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: [{ role: "user", parts: buildUserParts(userText, image) }],
+      contents: [{ role: "user", parts: buildUserParts(userText, file) }],
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema,
