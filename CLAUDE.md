@@ -176,12 +176,12 @@ MVP の実装ステップ 1〜10 はすべて完了し、**2026-07-12 に本番�
 
 ### 公開状況（2026-07 時点）
 
-- 本番 URL: **https://gigly-teal.vercel.app**（GitHub `arugashunsuke123/gigly` の main へのプッシュで Vercel が自動デプロイ）
+- 本番 URL: **https://www.gigly-band.com**（独自ドメイン。2026-07-22 取得・移行済み。旧 URL の https://gigly-teal.vercel.app は301リダイレクトで新ドメインに転送。GitHub `arugashunsuke123/gigly` の main へのプッシュで Vercel が自動デプロイ）
 - 未ログイン時の `/` はサービス紹介ページ（`app/components/LandingPage.tsx`）、ログインは `/login`
 - 公式 SNS: X **@Gigly_jp** / Instagram **@gigly_jp**（プロモ画像・アイコンは `promo/`）
 - コラム10本（`/guide`）・プライバシーポリシー・お問い合わせ・OGP・sitemap/robots・Vercel Analytics・Google Search Console 登録済み
 - Google 検索のサイト名対策として WebSite 構造化データを `app/layout.tsx` に実装済み
-- **独自ドメインは 2026-07-20 の週に取得予定**（gigly.com は取得不可。候補: gigly.tokyo 等。取得時: Vercel ドメイン追加・301 リダイレクト・`SITE_URL` 更新・Supabase Redirect URLs・Google OAuth リダイレクト・Search Console 新プロパティ）
+- **独自ドメイン取得・移行済み（2026-07-22）**: gigly-band.com（$11.25/年、Vercel経由。gigly.com/gigly.jp/gigly.tokyo等は取得不可または他候補、最終的に.comブランドを優先）。Vercelドメイン追加・301リダイレクト・`SITE_URL`更新・Supabase Redirect URLs・Search Console新プロパティ（DNS確認・アドレス変更ツールでの移行通知）まで完了。Google OAuthはSupabase自体のコールバックURLを使うため変更不要だった。
 - Gemini API は**有料枠（Tier 1）で運用中**（学習に使われない条件を満たしている）
 
 ### 運用ルール
