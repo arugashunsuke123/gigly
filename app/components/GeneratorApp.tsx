@@ -13,8 +13,6 @@ import {
 } from "@/lib/types";
 
 import { PERFORMERS_FALLBACK_TEXT } from "@/lib/xTextLimit";
-import { RESULT_SCREEN_AD } from "@/lib/ads";
-import AdCard from "./AdCard";
 
 const PHASE_ORDER = ["paste", "confirm", "result"] as const;
 type Phase = (typeof PHASE_ORDER)[number];
@@ -479,7 +477,6 @@ export default function GeneratorApp({
               }
             />
             <ResultCard title="Instagram用" body={result.instagram} />
-            <AdCard ad={RESULT_SCREEN_AD} />
           </div>
         </section>
       )}
