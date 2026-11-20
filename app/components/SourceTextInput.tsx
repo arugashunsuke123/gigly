@@ -8,7 +8,7 @@ type Props = {
 };
 
 const PLACEHOLDER_TEXT = `例:
-9/20(土)「ネオンナイト Vol.3」
+3/20(土)「ネオンナイト Vol.3」
 ライブハウス 月あかりホール
 OPEN 17:30 / START 18:00
 前売 ¥2,400 / 当日 ¥2,900

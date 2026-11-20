@@ -14,7 +14,7 @@ export const PRESETS: Preset[] = [
     description: "情報を整理して短く。飾らない定番の型。",
     sample: `【情報解禁】
 
-2026年9月20日(土)
+2027年3月20日(土)
 「ネオンナイト Vol.3」
 
 月あかりホール
@@ -39,7 +39,7 @@ https://ticket.example.com/your-page`,
     description: "絵文字つきでにぎやか。パッと目を引く型。",
     sample: `【🔥情報解禁🔥】
 
-🗓️2026年9月20日(土)
+🗓️2027年3月20日(土)
 「ネオンナイト Vol.3」
 
 📍月あかりホール

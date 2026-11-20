@@ -51,7 +51,7 @@ function SamplePreview() {
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
         {`【🔥情報解禁🔥】
 
-🗓️2026年9月20日(土)
+🗓️2027年3月20日(土)
 「ネオンナイト Vol.3」
 
 📍月あかりホール
