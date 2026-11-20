@@ -10,6 +10,7 @@ import {
   type EventFormData,
   type ExtractedEventData,
   type GenerateResult,
+  type PresetKey,
 } from "@/lib/types";
 
 import { PERFORMERS_FALLBACK_TEXT } from "@/lib/xTextLimit";
@@ -204,10 +205,14 @@ async function postJson<T>(url: string, payload: unknown): Promise<T> {
 export default function GeneratorApp({
   usualReservationLink,
   isXLimitEnabled = true,
+  guestPresetKey,
 }: {
   usualReservationLink: string;
   isXLimitEnabled?: boolean;
+  /** ログインなしのお試しのときだけ渡す。選んだプリセットの型で生成する（文章の貼り付けのみ） */
+  guestPresetKey?: PresetKey;
 }) {
+  const isGuest = guestPresetKey !== undefined;
   const [phase, setPhase] = useState<Phase>("paste");
   const [sourceMode, setSourceMode] = useState<SourceMode>("text");
   const [sourceText, setSourceText] = useState("");
@@ -345,6 +350,7 @@ export default function GeneratorApp({
         performerNames: formData.performers
           .map((performer) => performer.name.trim())
           .filter((name) => name !== ""),
+        ...(isGuest ? { guestPresetKey } : {}),
       });
       setResult(generated);
       setPhase("result");
@@ -369,7 +375,9 @@ export default function GeneratorApp({
         </h1>
         <p className="mt-1 text-base text-stone-600">ライブ告知文メーカー</p>
         <p className="mt-3 text-base leading-relaxed text-stone-600">
-          文面や画像・PDFから、X用・Instagram用の告知文がすぐできます。
+          {isGuest
+            ? "貼り付けた文面から、X用・Instagram用の告知文がすぐできます。"
+            : "文面や画像・PDFから、X用・Instagram用の告知文がすぐできます。"}
         </p>
         <p className="mt-3 inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600">
           入力した情報は保存されません
@@ -379,9 +387,13 @@ export default function GeneratorApp({
       <PhaseStepper currentIndex={phaseIndex} />
 
       <section className="mb-8">
-        <SectionTitle step={1}>文面や画像を貼り付ける</SectionTitle>
-        <SourceModeTabs mode={sourceMode} onChange={setSourceMode} />
-        {sourceMode === "text" ? (
+        <SectionTitle step={1}>
+          {isGuest ? "文面を貼り付ける" : "文面や画像を貼り付ける"}
+        </SectionTitle>
+        {!isGuest && (
+          <SourceModeTabs mode={sourceMode} onChange={setSourceMode} />
+        )}
+        {isGuest || sourceMode === "text" ? (
           <SourceTextInput
             value={sourceText}
             onChange={setSourceText}

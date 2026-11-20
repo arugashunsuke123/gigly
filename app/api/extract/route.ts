@@ -7,6 +7,13 @@ import {
   EXTRACT_DAILY_LIMIT,
   UsageLimitCheckError,
 } from "@/lib/usageLimit";
+import {
+  buildGuestKey,
+  consumeGuestUsage,
+  GUEST_EXTRACT_DAILY_LIMIT,
+  GUEST_EXTRACT_GLOBAL_DAILY_LIMIT,
+  GuestUsageCheckError,
+} from "@/lib/guestUsage";
 
 // 大型イベント（出演者が非常に多いフェス等）のラインナップも収まる余裕を持たせる
 const MAX_SOURCE_TEXT_LENGTH = 5000;
@@ -95,6 +102,11 @@ function validateExtracted(raw: unknown): ExtractedEventData {
   };
 }
 
+const GUEST_UNAVAILABLE_MESSAGE =
+  "いまはログインなしのお試しが使えません。ログインしてお使いください。";
+const GUEST_LIMIT_MESSAGE =
+  "今日のお試しの回数を使い切りました。ログインすると、続けて使えます。";
+
 function errorResponse(message: string, status: number) {
   return NextResponse.json<ApiResponse<never>>(
     { success: false, data: null, error: message },
@@ -107,8 +119,11 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    return errorResponse("ログインが必要です。", 401);
+  // ログインなしは「お試し」として扱う（文章の貼り付けのみ・回数は少なめ）
+  const isGuest = !user;
+  const guestKey = isGuest ? buildGuestKey(request) : null;
+  if (isGuest && guestKey === null) {
+    return errorResponse(GUEST_UNAVAILABLE_MESSAGE, 503);
   }
 
   let body: unknown;
@@ -139,6 +154,13 @@ export async function POST(request: Request) {
   let sourceText = "";
   let file: { mimeType: string; data: string } | undefined;
 
+  if (hasFile && isGuest) {
+    return errorResponse(
+      "画像・PDFの読み取りは、ログインすると使えます。お試しでは文章を貼り付けてください。",
+      401,
+    );
+  }
+
   if (hasFile) {
     const mimeType = rawFile!.mimeType as string;
     const data = rawFile!.data as string;
@@ -162,27 +184,48 @@ export async function POST(request: Request) {
     }
   }
 
-  try {
-    const isWithinLimit = await consumeDailyUsage(
-      supabase,
-      "extract",
-      EXTRACT_DAILY_LIMIT,
-    );
-    if (!isWithinLimit) {
+  if (guestKey !== null) {
+    try {
+      const isWithinGuestLimit = await consumeGuestUsage(
+        supabase,
+        guestKey,
+        "extract",
+        GUEST_EXTRACT_DAILY_LIMIT,
+        GUEST_EXTRACT_GLOBAL_DAILY_LIMIT,
+      );
+      if (!isWithinGuestLimit) {
+        return errorResponse(GUEST_LIMIT_MESSAGE, 429);
+      }
+    } catch (error) {
+      console.error(
+        "[extract] guest usage check failed:",
+        error instanceof GuestUsageCheckError ? error.message : "unexpected error",
+      );
+      return errorResponse(GUEST_UNAVAILABLE_MESSAGE, 503);
+    }
+  } else {
+    try {
+      const isWithinLimit = await consumeDailyUsage(
+        supabase,
+        "extract",
+        EXTRACT_DAILY_LIMIT,
+      );
+      if (!isWithinLimit) {
+        return errorResponse(
+          `今日読み取れる回数の上限（${EXTRACT_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
+          429,
+        );
+      }
+    } catch (error) {
+      console.error(
+        "[extract] usage check failed:",
+        error instanceof UsageLimitCheckError ? error.message : "unexpected error",
+      );
       return errorResponse(
-        `今日読み取れる回数の上限（${EXTRACT_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
-        429,
+        "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
+        500,
       );
     }
-  } catch (error) {
-    console.error(
-      "[extract] usage check failed:",
-      error instanceof UsageLimitCheckError ? error.message : "unexpected error",
-    );
-    return errorResponse(
-      "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
-      500,
-    );
   }
 
   try {

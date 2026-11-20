@@ -9,7 +9,20 @@ import {
   GENERATE_DAILY_LIMIT,
   UsageLimitCheckError,
 } from "@/lib/usageLimit";
-import type { ApiResponse, GenerateResult, UserFormat } from "@/lib/types";
+import {
+  buildGuestKey,
+  consumeGuestUsage,
+  GUEST_GENERATE_DAILY_LIMIT,
+  GUEST_GENERATE_GLOBAL_DAILY_LIMIT,
+  GUEST_PRESET_KEYS,
+  GuestUsageCheckError,
+} from "@/lib/guestUsage";
+import type {
+  ApiResponse,
+  GenerateResult,
+  PresetKey,
+  UserFormat,
+} from "@/lib/types";
 
 const MAX_FIELD_LENGTH = 100;
 const MAX_LINK_LENGTH = 300;
@@ -37,6 +50,11 @@ type GenerateRequest = {
   reservationLink: string;
   performerNames: string[];
 };
+
+const GUEST_UNAVAILABLE_MESSAGE =
+  "いまはログインなしのお試しが使えません。ログインしてお使いください。";
+const GUEST_LIMIT_MESSAGE =
+  "今日のお試しの回数を使い切りました。ログインすると、続けて使えます。";
 
 function errorResponse(message: string, status: number) {
   return NextResponse.json<ApiResponse<never>>(
@@ -236,8 +254,11 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    return errorResponse("ログインが必要です。", 401);
+  // ログインなしは「お試し」として扱う（プリセットの型のみ・回数は少なめ）
+  const isGuest = !user;
+  const guestKey = isGuest ? buildGuestKey(request) : null;
+  if (isGuest && guestKey === null) {
+    return errorResponse(GUEST_UNAVAILABLE_MESSAGE, 503);
   }
 
   let body: unknown;
@@ -253,42 +274,81 @@ export async function POST(request: Request) {
   }
 
   let format: UserFormat | null;
-  try {
-    format = await fetchFormat(supabase, user.id);
-  } catch {
-    return errorResponse(
-      "フォーマットの読み込みに失敗しました。もう一度お試しください。",
-      500,
-    );
-  }
-  if (format === null) {
-    return errorResponse(
-      "告知文のフォーマットが未登録です。設定画面から登録してください。",
-      400,
-    );
-  }
-
-  try {
-    const isWithinLimit = await consumeDailyUsage(
-      supabase,
-      "generate",
-      GENERATE_DAILY_LIMIT,
-    );
-    if (!isWithinLimit) {
+  if (user) {
+    try {
+      format = await fetchFormat(supabase, user.id);
+    } catch {
       return errorResponse(
-        `今日つくれる告知文の上限（${GENERATE_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
-        429,
+        "フォーマットの読み込みに失敗しました。もう一度お試しください。",
+        500,
       );
     }
-  } catch (error) {
-    console.error(
-      "[generate] usage check failed:",
-      error instanceof UsageLimitCheckError ? error.message : "unexpected error",
-    );
-    return errorResponse(
-      "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
-      500,
-    );
+    if (format === null) {
+      return errorResponse(
+        "告知文のフォーマットが未登録です。設定画面から登録してください。",
+        400,
+      );
+    }
+  } else {
+    const guestPresetKey = (body as Record<string, unknown>).guestPresetKey;
+    if (
+      typeof guestPresetKey !== "string" ||
+      !GUEST_PRESET_KEYS.includes(guestPresetKey as PresetKey)
+    ) {
+      return errorResponse("型を選んでください。", 400);
+    }
+    format = {
+      styleType: "preset",
+      presetKey: guestPresetKey as PresetKey,
+      xExample: "",
+      instagramExample: "",
+      reservationLink: "",
+      xLimitEnabled: true,
+    };
+  }
+
+  if (guestKey !== null) {
+    try {
+      const isWithinGuestLimit = await consumeGuestUsage(
+        supabase,
+        guestKey,
+        "generate",
+        GUEST_GENERATE_DAILY_LIMIT,
+        GUEST_GENERATE_GLOBAL_DAILY_LIMIT,
+      );
+      if (!isWithinGuestLimit) {
+        return errorResponse(GUEST_LIMIT_MESSAGE, 429);
+      }
+    } catch (error) {
+      console.error(
+        "[generate] guest usage check failed:",
+        error instanceof GuestUsageCheckError ? error.message : "unexpected error",
+      );
+      return errorResponse(GUEST_UNAVAILABLE_MESSAGE, 503);
+    }
+  } else {
+    try {
+      const isWithinLimit = await consumeDailyUsage(
+        supabase,
+        "generate",
+        GENERATE_DAILY_LIMIT,
+      );
+      if (!isWithinLimit) {
+        return errorResponse(
+          `今日つくれる告知文の上限（${GENERATE_DAILY_LIMIT}回）に達しました。日付が変わるとまた使えます。`,
+          429,
+        );
+      }
+    } catch (error) {
+      console.error(
+        "[generate] usage check failed:",
+        error instanceof UsageLimitCheckError ? error.message : "unexpected error",
+      );
+      return errorResponse(
+        "利用回数の確認に失敗しました。少し時間をおいて、もう一度お試しください。",
+        500,
+      );
+    }
   }
 
   try {

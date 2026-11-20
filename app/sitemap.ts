@@ -6,6 +6,7 @@ const SITE_URL = "https://www.gigly-band.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, priority: 1 },
+    { url: `${SITE_URL}/try`, priority: 0.9 },
     { url: `${SITE_URL}/guide`, priority: 0.8 },
     { url: `${SITE_URL}/privacy`, priority: 0.3 },
   ];

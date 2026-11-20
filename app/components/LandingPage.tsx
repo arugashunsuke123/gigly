@@ -95,6 +95,15 @@ export default function LandingPage() {
           <p className="mt-3 text-sm text-stone-500">
             無料で使えます（Googleアカウントですぐ始められます）
           </p>
+          <Link
+            href="/try"
+            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-xl border-2 border-orange-700 bg-white px-6 text-base font-bold text-orange-800 transition-colors hover:bg-orange-50"
+          >
+            ログインなしで試してみる
+          </Link>
+          <p className="mt-2 text-sm text-stone-500">
+            1日3回まで。文面を貼り付けるだけで試せます
+          </p>
           <p className="mt-3 inline-flex items-center rounded-full bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
             入力したイベント情報は保存されません
           </p>
