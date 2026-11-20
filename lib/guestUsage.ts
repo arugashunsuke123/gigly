@@ -9,9 +9,10 @@ import type { UsageAction } from "./usageLimit";
 export const GUEST_GENERATE_DAILY_LIMIT = 3;
 // 読み取りは失敗時のやり直しがあるため、生成より多めにする
 export const GUEST_EXTRACT_DAILY_LIMIT = 6;
-// お試し全体の上限（1日あたり）。接続元を変えながら大量に使われても、費用がここで止まる
-export const GUEST_GENERATE_GLOBAL_DAILY_LIMIT = 100;
-export const GUEST_EXTRACT_GLOBAL_DAILY_LIMIT = 200;
+// お試し全体の上限（1日あたり）。ふつうの利用では当たらない高さ（ユーザー決定 2026-11-20）。
+// 接続元を変えながら大量に使われても、費用がここで止まる（生成1回あたり約0.1円 → 最悪でも1日300円ほど）
+export const GUEST_GENERATE_GLOBAL_DAILY_LIMIT = 3000;
+export const GUEST_EXTRACT_GLOBAL_DAILY_LIMIT = 6000;
 
 export const GUEST_PRESET_KEYS: PresetKey[] = ["simple", "pop"];
 
