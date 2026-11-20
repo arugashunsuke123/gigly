@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import EventForm from "./EventForm";
 import SourceTextInput from "./SourceTextInput";
 import FileSourceInput from "./FileSourceInput";
@@ -121,14 +122,27 @@ function ErrorNote({ message }: { message: string }) {
 
 const COPY_FEEDBACK_DURATION_MS = 2000;
 
+// X の公式の「投稿画面をひらく」アドレス。文が入った状態でひらくだけで、投稿するのは本人。
+// 自動投稿でも連携（OAuth）でもない。文はアドレスに入って X に渡る（Gigly のサーバーは通らない）。
+const X_POST_INTENT_URL = "https://x.com/intent/post";
+
+function buildXPostUrl(text: string): string {
+  return `${X_POST_INTENT_URL}?text=${encodeURIComponent(text)}`;
+}
+
+type XPostMode = "button" | "loginHint";
+
 function ResultCard({
   title,
   body,
   note,
+  xPostMode,
 }: {
   title: string;
   body: string;
   note?: string;
+  /** X用のカードだけに渡す。"button"＝投稿画面をひらくボタン（ログインした人）、"loginHint"＝ログインの案内（お試し） */
+  xPostMode?: XPostMode;
 }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
@@ -184,6 +198,32 @@ function ResultCard({
       </p>
       {note !== undefined && (
         <p className="mt-2 text-xs leading-relaxed text-stone-500">{note}</p>
+      )}
+      {xPostMode === "button" && (
+        <div className="mt-4 border-t border-stone-200 pt-4">
+          <a
+            href={buildXPostUrl(body)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-stone-900 px-4 text-base font-bold text-white transition-colors hover:bg-stone-700"
+          >
+            Xの投稿画面をひらく
+          </a>
+          <p className="mt-2 text-xs leading-relaxed text-stone-500">
+            この文が入った状態でXがひらきます。Xで投稿ボタンを押すまで、投稿はされません。まだ出さない告知は、「コピーする」で手元に置いておけます。
+          </p>
+        </div>
+      )}
+      {xPostMode === "loginHint" && (
+        <p className="mt-4 border-t border-stone-200 pt-3 text-sm leading-relaxed text-stone-600">
+          <Link
+            href="/login"
+            className="inline-flex min-h-[44px] items-center font-medium text-orange-800 underline underline-offset-4"
+          >
+            ログインする
+          </Link>
+          と、ここからXの投稿画面をそのままひらけます。
+        </p>
       )}
     </div>
   );
@@ -480,6 +520,7 @@ export default function GeneratorApp({
             <ResultCard
               title="X（旧Twitter）用"
               body={result.x}
+              xPostMode={isGuest ? "loginHint" : "button"}
               note={
                 !isXLimitEnabled
                   ? undefined
