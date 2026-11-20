@@ -179,6 +179,7 @@ MVP の実装ステップ 1〜10 はすべて完了し、**2026-07-12 に本番�
 
 - 本番 URL: **https://www.gigly-band.com**（独自ドメイン。2026-07-22 取得・移行済み。旧 URL の https://gigly-teal.vercel.app は301リダイレクトで新ドメインに転送。GitHub `arugashunsuke123/gigly` の main へのプッシュで Vercel が自動デプロイ）
 - 未ログイン時の `/` はサービス紹介ページ（`app/components/LandingPage.tsx`）で、上のほうにお試し（`app/components/TryShell.tsx`）をそのまま置いている。ログインは `/login`
+- `/f` はチラシの QR コード専用の入口（2026-11-20）。中身はトップと同じで、アドレスだけ分けてある。Vercel Analytics のページ別の表示回数で「チラシから来た数」を見るためのもの。消さない・検索には出さない（noindex）。
 - 公式 SNS: X **@Gigly_jp** / Instagram **@gigly_jp**（プロモ画像・アイコンは `promo/`）
 - コラム10本（`/guide`）・プライバシーポリシー・お問い合わせ・OGP・sitemap/robots・Vercel Analytics・Google Search Console 登録済み
 - Google 検索のサイト名対策として WebSite 構造化データを `app/layout.tsx` に実装済み
