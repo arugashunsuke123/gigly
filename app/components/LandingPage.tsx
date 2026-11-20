@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TryShell from "./TryShell";
+import HomeScreenGuide from "./HomeScreenGuide";
 
 const STEPS = [
   {
@@ -219,6 +220,10 @@ export default function LandingPage() {
 
       <section className="mt-10">
         <CtaButton label="無料ではじめる" />
+      </section>
+
+      <section className="mt-8">
+        <HomeScreenGuide />
       </section>
 
       <footer className="mt-12 border-t border-stone-200 pt-6 text-center">

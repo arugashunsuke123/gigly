@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import FormatSetup from "./FormatSetup";
 import GeneratorApp from "./GeneratorApp";
+import HomeScreenGuide from "./HomeScreenGuide";
 import type { UserFormat } from "@/lib/types";
 
 type Props = {
@@ -68,7 +69,11 @@ export default function AppShell({ userEmail, initialFormat }: Props) {
         />
       )}
 
-      <p className="mt-10 border-t border-stone-200 pt-6 text-center">
+      <div className="mt-10">
+        <HomeScreenGuide />
+      </div>
+
+      <p className="mt-6 border-t border-stone-200 pt-6 text-center">
         <Link
           href="/contact"
           className="inline-flex min-h-[44px] items-center text-sm text-stone-500 underline underline-offset-4 transition-colors hover:text-orange-800"
