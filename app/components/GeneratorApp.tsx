@@ -222,7 +222,7 @@ function ResultCard({
           >
             ログインする
           </Link>
-          と、ここからXの投稿画面をそのままひらけます。
+          と、型を保存できて、ここからXの投稿画面もそのままひらけます。
         </p>
       )}
     </div>
@@ -246,11 +246,17 @@ export default function GeneratorApp({
   usualReservationLink,
   isXLimitEnabled = true,
   guestPresetKey,
+  guestFormatExample = "",
+  hidesHeader = false,
 }: {
   usualReservationLink: string;
   isXLimitEnabled?: boolean;
   /** ログインなしのお試しのときだけ渡す。選んだプリセットの型で生成する（文章の貼り付けのみ） */
   guestPresetKey?: PresetKey;
+  /** お試しで貼った「自分の告知文（型）」。空でなければ、プリセットのかわりにこれを手本にする（保存しない） */
+  guestFormatExample?: string;
+  /** トップページに埋めこむときは、画面の上の見出しを出さない */
+  hidesHeader?: boolean;
 }) {
   const isGuest = guestPresetKey !== undefined;
   const [phase, setPhase] = useState<Phase>("paste");
@@ -390,7 +396,7 @@ export default function GeneratorApp({
         performerNames: formData.performers
           .map((performer) => performer.name.trim())
           .filter((name) => name !== ""),
-        ...(isGuest ? { guestPresetKey } : {}),
+        ...(isGuest ? { guestPresetKey, guestFormatExample } : {}),
       });
       setResult(generated);
       setPhase("result");
@@ -406,23 +412,25 @@ export default function GeneratorApp({
 
   return (
     <div>
-      <header className="mb-8 border-b border-stone-200 pb-6">
-        <p className="text-xs font-semibold tracking-[0.25em] text-orange-700">
-          LIVE INFO → SNS POST
-        </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900">
-          Gigly
-        </h1>
-        <p className="mt-1 text-base text-stone-600">ライブ告知文メーカー</p>
-        <p className="mt-3 text-base leading-relaxed text-stone-600">
-          {isGuest
-            ? "貼り付けた文面から、X用・Instagram用の告知文がすぐできます。"
-            : "文面や画像・PDFから、X用・Instagram用の告知文がすぐできます。"}
-        </p>
-        <p className="mt-3 inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600">
-          入力した情報は保存されません
-        </p>
-      </header>
+      {!hidesHeader && (
+        <header className="mb-8 border-b border-stone-200 pb-6">
+          <p className="text-xs font-semibold tracking-[0.25em] text-orange-700">
+            LIVE INFO → SNS POST
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900">
+            Gigly
+          </h1>
+          <p className="mt-1 text-base text-stone-600">ライブ告知文メーカー</p>
+          <p className="mt-3 text-base leading-relaxed text-stone-600">
+            {isGuest
+              ? "貼り付けた文面から、X用・Instagram用の告知文がすぐできます。"
+              : "文面や画像・PDFから、X用・Instagram用の告知文がすぐできます。"}
+          </p>
+          <p className="mt-3 inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600">
+            入力した情報は保存されません
+          </p>
+        </header>
+      )}
 
       <PhaseStepper currentIndex={phaseIndex} />
 

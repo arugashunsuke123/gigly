@@ -17,6 +17,7 @@ import {
   GUEST_PRESET_KEYS,
   GuestUsageCheckError,
 } from "@/lib/guestUsage";
+import { GUEST_FORMAT_EXAMPLE_MAX_LENGTH } from "@/lib/guestLimits";
 import type {
   ApiResponse,
   GenerateResult,
@@ -182,7 +183,10 @@ function buildFactsBlock(input: GenerateRequest): string {
 function buildStyleInstruction(format: UserFormat): string {
   if (format.styleType === "custom") {
     const parts = ["## 文体の手本（このユーザーの過去の告知文）"];
-    if (format.xExample !== "") {
+    if (format.xExample !== "" && format.instagramExample === "") {
+      // 手本が1つだけのとき（お試しなど）は、X用・Instagram用の両方の手本として使う
+      parts.push("### 手本（X用・Instagram用の両方に使う）", format.xExample);
+    } else if (format.xExample !== "") {
       parts.push("### X用の手本", format.xExample);
     }
     if (format.instagramExample !== "") {
@@ -290,21 +294,44 @@ export async function POST(request: Request) {
       );
     }
   } else {
-    const guestPresetKey = (body as Record<string, unknown>).guestPresetKey;
+    const guestBody = body as Record<string, unknown>;
+    const guestPresetKey = guestBody.guestPresetKey;
     if (
       typeof guestPresetKey !== "string" ||
       !GUEST_PRESET_KEYS.includes(guestPresetKey as PresetKey)
     ) {
       return errorResponse("型を選んでください。", 400);
     }
-    format = {
-      styleType: "preset",
-      presetKey: guestPresetKey as PresetKey,
-      xExample: "",
-      instagramExample: "",
-      reservationLink: "",
-      xLimitEnabled: true,
-    };
+    // お試しで貼った「自分の告知文（型）」。その回の生成に使うだけで、保存もログ出力もしない。
+    const rawGuestExample = guestBody.guestFormatExample ?? "";
+    if (
+      typeof rawGuestExample !== "string" ||
+      rawGuestExample.length > GUEST_FORMAT_EXAMPLE_MAX_LENGTH
+    ) {
+      return errorResponse(
+        `お手本の告知文が長すぎます。${GUEST_FORMAT_EXAMPLE_MAX_LENGTH}文字以内にしてください。`,
+        400,
+      );
+    }
+    const guestExample = rawGuestExample.trim();
+    format =
+      guestExample !== ""
+        ? {
+            styleType: "custom",
+            presetKey: null,
+            xExample: guestExample,
+            instagramExample: "",
+            reservationLink: "",
+            xLimitEnabled: true,
+          }
+        : {
+            styleType: "preset",
+            presetKey: guestPresetKey as PresetKey,
+            xExample: "",
+            instagramExample: "",
+            reservationLink: "",
+            xLimitEnabled: true,
+          };
   }
 
   if (guestKey !== null) {

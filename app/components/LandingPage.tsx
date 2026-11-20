@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TryShell from "./TryShell";
 
 const STEPS = [
   {
@@ -90,24 +91,27 @@ export default function LandingPage() {
           毎回の書き分けは、もう手打ちしなくて大丈夫。
         </p>
 
-        <div className="mt-8">
-          <CtaButton label="ログインしてはじめる" />
-          <p className="mt-3 text-sm text-stone-500">
-            無料で使えます（Googleアカウントですぐ始められます）
-          </p>
-          <Link
-            href="/try"
-            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-xl border-2 border-orange-700 bg-white px-6 text-base font-bold text-orange-800 transition-colors hover:bg-orange-50"
-          >
-            ログインなしで試してみる
-          </Link>
-          <p className="mt-2 text-sm text-stone-500">
-            1日3回まで。文面を貼り付けるだけで試せます
-          </p>
-          <p className="mt-3 inline-flex items-center rounded-full bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
+        <div className="mt-6">
+          <p className="inline-flex items-center rounded-full bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
             入力したイベント情報は保存されません
           </p>
+          <p className="mt-3 text-sm text-stone-500">
+            ログインなしで、このまま下で試せます
+          </p>
         </div>
+      </section>
+
+      <section className="mt-8 border-t border-stone-200 pt-6">
+        <TryShell />
+      </section>
+
+      <section className="mt-8 text-center">
+        <CtaButton label="ログインして使う" />
+        <p className="mt-3 text-sm leading-relaxed text-stone-500">
+          無料です（Googleアカウントですぐ始められます）。
+          <br />
+          型の保存・画像やPDFの読み取り・Xの投稿画面をひらくボタンが使えます。
+        </p>
       </section>
 
       <section className="mt-12 rounded-2xl border-2 border-orange-700 bg-white p-6">
