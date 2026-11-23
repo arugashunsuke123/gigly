@@ -30,7 +30,7 @@ OPEN/START
 ADV/DOOR
 前売 2,400 / 当日 2,900
 
-ご予約こちらから
+ご予約はこちらから
 https://ticket.example.com/your-page`,
   },
   {
@@ -55,7 +55,7 @@ Qoonelu
 🎫ADV/DOOR
 前売 2,400 / 当日 2,900
 
-ご予約こちらから
+ご予約はこちらから
 https://ticket.example.com/your-page`,
   },
 ];
